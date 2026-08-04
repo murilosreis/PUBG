@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatório de Drop — Ranking do Squad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #12140f;
+    --panel: #1b1f16;
+    --panel-2: #20261a;
+    --line: #33392b;
+    --amber: #e8a33d;
+    --amber-dim: #a97a35;
+    --radar: #3ddc97;
+    --danger: #d9584a;
+    --text: #ede8dd;
+    --muted: #8b9482;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+  /* zona segura — motivo visual assinatura */
+  .zone {
+    position: absolute;
+    top: -260px;
+    right: -260px;
+    width: 640px;
+    height: 640px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.35;
+  }
+  .zone circle {
+    fill: none;
+    stroke: var(--radar);
+    stroke-width: 1;
+  }
+  .zone .ring1 { animation: pulse 6s ease-in-out infinite; }
+  .zone .ring2 { animation: pulse 6s ease-in-out infinite 1.2s; }
+  .zone .ring3 { animation: pulse 6s ease-in-out infinite 2.4s; }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.15; }
+    50% { opacity: 0.55; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zone .ring1, .zone .ring2, .zone .ring3 { animation: none; opacity: 0.3; }
+  }
+
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    color: var(--radar);
+    text-transform: uppercase;
+  }
+  h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: clamp(32px, 5vw, 52px);
+    letter-spacing: 0.01em;
+    margin: 6px 0 4px;
+    text-transform: uppercase;
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 560px;
+    line-height: 1.5;
+    margin-bottom: 36px;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 28px;
+    margin-bottom: 28px;
+  }
+  .panel-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin: 0 0 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-title::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: var(--amber);
+    display: inline-block;
+    transform: rotate(45deg);
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  input[type="text"], input[type="password"], input[type="number"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--text);
+    padding: 11px 12px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus {
+    border-color: var(--amber-dim);
+  }
+  .field { margin-bottom: 18px; }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 160px;
+    gap: 16px;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+  .hint strong { color: var(--amber); font-weight: 500; }
+
+  button {
+    background: var(--amber);
+    color: #1a1400;
+    border: none;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 13px 28px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s;
+  }
+  button:hover:not(:disabled) { background: #f2b453; }
+  button:active:not(:disabled) { transform: scale(0.98); }
+  button:disabled {
+    background: var(--line);
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+  button:focus-visible {
+    outline: 2px solid var(--radar);
+    outline-offset: 2px;
+  }
+
+  .status {
+    margin-top: 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    min-height: 18px;
+  }
+  .status.active { color: var(--radar); }
+  .status.error { color: var(--danger); }
+
+  .progress-track {
+    height: 4px;
+    background: var(--line);
+    border-radius: 2px;
+    margin-top: 10px;
+    overflow: hidden;
+    display: none;
+  }
+  .progress-track.show { display: block; }
+  .progress-bar {
+    height: 100%;
+    background: var(--radar);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+  th {
+    text-align: left;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  th:hover { color: var(--amber); }
+  th.sorted { color: var(--amber); }
+  td {
+    padding: 12px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  td.rank {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--amber);
+    width: 44px;
+  }
+  tr:hover td { background: rgba(232, 163, 61, 0.04); }
+  tr:last-child td { border-bottom: none;}
+  .name-cell { color: var(--text); font-weight: 500; font-family: 'Inter', sans-serif; }
+
+  .empty {
+    color: var(--muted);
+    font-size: 14px;
+    padding: 32px 0;
+    text-align: center;
+  }
+
+  .footnote {
+    margin-top: 20px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<svg class="zone" viewBox="0 0 640 640">
+  <circle class="ring1" cx="320" cy="320" r="300"/>
+  <circle class="ring2" cx="320" cy="320" r="210"/>
+  <circle class="ring3" cx="320" cy="320" r="120"/>
+</svg>
+
+<div class="wrap">
+  <div class="eyebrow">PUBG · Steam · Relatório de Squad</div>
+  <h1>Ranking do Squad</h1>
+  <p class="sub">Busca o histórico recente de cada jogador direto da API oficial do PUBG e monta um ranking comparando desempenho dentro do grupo.</p>
+
+  <div class="panel">
+    <div class="panel-title">Configuração</div>
+
+    <div class="field">
+      <label for="apiKey">Chave da API (developer.pubg.com)</label>
+      <input type="password" id="apiKey" placeholder="cole sua API key aqui" autocomplete="off">
+      <div class="hint">A chave fica só na memória desta aba — não é salva em disco nem enviada a nenhum lugar além de <strong>api.pubg.com</strong>. Feche a página e ela some.</div>
+    </div>
+
+    <div class="field">
+      <label for="players">Jogadores do squad (nomes exatos da Steam, separados por vírgula)</label>
+      <input type="text" id="players" placeholder="ex: Jogador1, Jogador2, Jogador3">
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="matchCount">Partidas recentes por jogador</label>
+        <input type="number" id="matchCount" value="10" min="1" max="20">
+        <div class="hint">Chave gratuita permite <strong>10 chamadas/min</strong>. Valores maiores demoram mais (a página respeita o limite automaticamente).</div>
+      </div>
+      <div class="field" style="display:flex; align-items:flex-end;">
+        <button id="startBtn" style="width:100%;">Gerar ranking</button>
+      </div>
+    </div>
+
+    <div class="status" id="status"></div>
+    <div class="progress-track" id="progressTrack"><div class="progress-bar" id="progressBar"></div></div>
+  </div>
+
+  <div class="panel" id="resultsPanel" style="display:none;">
+    <div class="panel-title">Ranking</div>
+    <div id="resultsArea"></div>
+    <div class="footnote">Ordenado por <strong>pontuação</strong> (combinação de vitórias, colocação média e abates). Clique em qualquer coluna pra reordenar.</div>
+  </div>
+</div>
+
+<script>
+const SHARD = 'steam';
+const API_BASE = 'https://api.pubg.com/shards/' + SHARD;
+const MIN_GAP_MS = 6500; // margem de segurança sobre o limite de 10 req/min
+
+let lastRequestTime = 0;
+
+async function throttledFetch(url, apiKey, attempt = 0) {
+  const now = Date.now();
+  const wait = Math.max(0, MIN_GAP_MS - (now - lastRequestTime));
+  if (wait > 0) await new Promise(r => setTimeout(r, wait));
+  lastRequestTime = Date.now();
+
+  const res = await fetch(url, {
+    headers: {
+      'Authorization': 'Bearer ' + apiKey,
+      'Accept': 'application/vnd.api+json'
+    }
+  });
+
+  if (res.status === 429 && attempt < 4) {
+    const retryAfter = parseInt(res.headers.get('Retry-After') || '10', 10);
+    await new Promise(r => setTimeout(r, (retryAfter + 1) * 1000));
+    return throttledFetch(url, apiKey, attempt + 1);
+  }
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    throw new Error('HTTP ' + res.status + (body ? ' — ' + body.slice(0, 200) : ''));
+  }
+  return res.json();
+}
+
+function setStatus(msg, cls) {
+  const el = document.getElementById('status');
+  el.textContent = msg;
+  el.className = 'status' + (cls ? ' ' + cls : '');
+}
+
+function setProgress(pct, show) {
+  const track = document.getElementById('progressTrack');
+  const bar = document.getElementById('progressBar');
+  track.classList.toggle('show', !!show);
+  bar.style.width = pct + '%';
+}
+
+let currentData = [];
+let sortKey = 'score';
+let sortDir = -1;
+
+async function runReport() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const namesRaw = document.getElementById('players').value.trim();
+  const matchCount = Math.min(20, Math.max(1, parseInt(document.getElementById('matchCount').value, 10) || 10));
+  const names = [...new Set(namesRaw.split(',').map(n => n.trim()).filter(Boolean))];
+
+  if (!apiKey) { setStatus('Cole sua API key antes de continuar.', 'error'); return; }
+  if (names.length === 0) { setStatus('Informe pelo menos um nome de jogador.', 'error'); return; }
+  if (names.length > 10) { setStatus('Máximo de 10 jogadores por consulta (limite da API).', 'error'); return; }
+
+  const btn = document.getElementById('startBtn');
+  btn.disabled = true;
+  document.getElementById('resultsPanel').style.display = 'none';
+  setProgress(0, true);
+
+  try {
+    setStatus('Buscando jogadores...', 'active');
+    const playersUrl = API_BASE + '/players?filter[playerNames]=' + encodeURIComponent(names.join(','));
+    const playersResp = await throttledFetch(playersUrl, apiKey);
+
+    if (!playersResp.data || playersResp.data.length === 0) {
+      throw new Error('Nenhum jogador encontrado. Confira se os nomes estão exatos (case-sensitive).');
+    }
+
+    const foundNames = playersResp.data.map(p => p.attributes.name);
+    const missing = names.filter(n => !foundNames.some(f => f.toLowerCase() === n.toLowerCase()));
+    if (missing.length) {
+      setStatus('Aviso: não encontrado — ' + missing.join(', ') + '. Continuando com os demais...', 'active');
+    }
+
+    // matchId -> lista de nomes do squad que aparecem no histórico daquele id
+    const matchToNames = new Map();
+    for (const p of playersResp.data) {
+      const matchIds = (p.relationships.matches.data || []).slice(0, matchCount).map(m => m.id);
+      for (const id of matchIds) {
+        if (!matchToNames.has(id)) matchToNames.set(id, new Set());
+        matchToNames.get(id).add(p.attributes.name);
+      }
+    }
+
+    const uniqueMatchIds = [...matchToNames.keys()];
+    const stats = {};
+    foundNames.forEach(n => {
+      stats[n] = { name: n, matches: 0, wins: 0, top10: 0, kills: 0, damage: 0, assists: 0, placements: [] };
+    });
+
+    let done = 0;
+    for (const matchId of uniqueMatchIds) {
+      setStatus('Analisando partida ' + (done + 1) + ' de ' + uniqueMatchIds.length + '...', 'active');
+      setProgress(Math.round((done / uniqueMatchIds.length) * 100), true);
+
+      const matchUrl = API_BASE + '/matches/' + matchId;
+      const matchResp = await throttledFetch(matchUrl, apiKey);
+
+      const participants = (matchResp.included || []).filter(i => i.type === 'participant');
+      const namesToFind = matchToNames.get(matchId);
+
+      for (const part of participants) {
+        const pStats = part.attributes.stats;
+        if (namesToFind.has(pStats.name) && stats[pStats.name]) {
+          const s = stats[pStats.name];
+          s.matches += 1;
+          s.kills += pStats.kills || 0;
+          s.damage += pStats.damageDealt || 0;
+          s.assists += pStats.assists || 0;
+          s.placements.push(pStats.winPlace);
+          if (pStats.winPlace === 1) s.wins += 1;
+          if (pStats.winPlace <= 10) s.top10 += 1;
+        }
+      }
+      done++;
+    }
+
+    currentData = Object.values(stats)
+      .filter(s => s.matches > 0)
+      .map(s => {
+        const avgPlacement = s.placements.reduce((a, b) => a + b, 0) / s.placements.length;
+        const winRate = s.wins / s.matches;
+        const avgKills = s.kills / s.matches;
+        const avgDamage = s.damage / s.matches;
+        // pontuação composta: prioriza vitórias e colocação, soma abates como desempate
+        const score = (winRate * 100) + (s.top10 / s.matches * 20) - (avgPlacement * 0.5) + (avgKills * 2);
+        return { ...s, avgPlacement, winRate, avgKills, avgDamage, score };
+      });
+
+    setProgress(100, true);
+    if (currentData.length === 0) {
+      setStatus('Nenhuma partida encontrada no período recente para esses jogadores.', 'error');
+    } else {
+      setStatus('Pronto — ' + uniqueMatchIds.length + ' partidas analisadas.', '');
+      renderTable();
+      document.getElementById('resultsPanel').style.display = 'block';
+    }
+  } catch (err) {
+    setStatus('Erro: ' + err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    setTimeout(() => setProgress(0, false), 1500);
+  }
+}
+
+function renderTable() {
+  const area = document.getElementById('resultsArea');
+  const sorted = [...currentData].sort((a, b) => (a[sortKey] - b[sortKey]) * sortDir);
+
+  const cols = [
+    { key: 'score', label: 'Pontuação' },
+    { key: 'matches', label: 'Partidas' },
+    { key: 'wins', label: 'Vitórias' },
+    { key: 'winRate', label: 'Tx. vitória' },
+    { key: 'top10', label: 'Top 10' },
+    { key: 'avgPlacement', label: 'Coloc. média' },
+    { key: 'avgKills', label: 'Abates/partida' },
+    { key: 'avgDamage', label: 'Dano/partida' },
+  ];
+
+  let html = '<table><thead><tr><th></th><th class="' + (sortKey==='name'?'sorted':'') + '" data-key="name">Jogador</th>';
+  cols.forEach(c => {
+    html += '<th class="' + (sortKey === c.key ? 'sorted' : '') + '" data-key="' + c.key + '">' + c.label + '</th>';
+  });
+  html += '</tr></thead><tbody>';
+
+  sorted.forEach((s, i) => {
+    html += '<tr>';
+    html += '<td class="rank">' + String(i + 1).padStart(2, '0') + '</td>';
+    html += '<td class="name-cell">' + s.name + '</td>';
+    html += '<td>' + s.score.toFixed(1) + '</td>';
+    html += '<td>' + s.matches + '</td>';
+    html += '<td>' + s.wins + '</td>';
+    html += '<td>' + (s.winRate * 100).toFixed(1) + '%</td>';
+    html += '<td>' + s.top10 + '</td>';
+    html += '<td>' + s.avgPlacement.toFixed(1) + '</td>';
+    html += '<td>' + s.avgKills.toFixed(2) + '</td>';
+    html += '<td>' + s.avgDamage.toFixed(0) + '</td>';
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+
+  area.innerHTML = html;
+
+  area.querySelectorAll('th[data-key]').forEach(th => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.key;
+      if (key === 'name') return;
+      if (sortKey === key) sortDir *= -1; else { sortKey = key; sortDir = -1; }
+      renderTable();
+    });
+  });
+}
+
+document.getElementById('startBtn').addEventListener('click', runReport);
+document.getElementById('players').addEventListener('keydown', e => {
+  if (e.key === 'Enter') runReport();
+});
+</script>
+
+</body>
+</html>
