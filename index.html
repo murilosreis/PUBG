@@ -2,515 +2,1405 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Relatório de Drop — Ranking do Squad</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FORJA — Treino Completo</title>
+<meta name="theme-color" content="#0A0A0C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #12140f;
-    --panel: #1b1f16;
-    --panel-2: #20261a;
-    --line: #33392b;
-    --amber: #e8a33d;
-    --amber-dim: #a97a35;
-    --radar: #3ddc97;
-    --danger: #d9584a;
-    --text: #ede8dd;
-    --muted: #8b9482;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Inter', sans-serif;
-    min-height: 100vh;
-    position: relative;
-    overflow-x: hidden;
-  }
-  /* zona segura — motivo visual assinatura */
-  .zone {
-    position: absolute;
-    top: -260px;
-    right: -260px;
-    width: 640px;
-    height: 640px;
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.35;
-  }
-  .zone circle {
-    fill: none;
-    stroke: var(--radar);
-    stroke-width: 1;
-  }
-  .zone .ring1 { animation: pulse 6s ease-in-out infinite; }
-  .zone .ring2 { animation: pulse 6s ease-in-out infinite 1.2s; }
-  .zone .ring3 { animation: pulse 6s ease-in-out infinite 2.4s; }
-  @keyframes pulse {
-    0%, 100% { opacity: 0.15; }
-    50% { opacity: 0.55; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .zone .ring1, .zone .ring2, .zone .ring3 { animation: none; opacity: 0.3; }
-  }
+:root{
+  --bg:#09090b;
+  --bg-2:#0d0d10;
+  --surface:#141417;
+  --surface-2:#1b1b1f;
+  --surface-3:#232327;
+  --border:#242429;
+  --border-2:#302f34;
+  --red:#ff2b45;
+  --red-2:#ff5468;
+  --red-dim:#3a1420;
+  --red-glow:rgba(255,43,69,.45);
+  --text:#f3f2f1;
+  --text-mut:#9c9ba2;
+  --text-mut2:#5e5d64;
+  --ok:#3ddc84;
+  --font-display:'Bebas Neue',sans-serif;
+  --font-body:'Manrope',sans-serif;
+  --font-mono:'Space Mono',monospace;
+  --radius:16px;
+  --radius-sm:10px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse 900px 500px at 15% -10%, rgba(255,43,69,.10), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 110% 10%, rgba(255,43,69,.06), transparent 60%);
+  background-attachment:fixed;
+}
+::selection{ background:var(--red); color:#fff; }
+::-webkit-scrollbar{ width:8px; height:8px; }
+::-webkit-scrollbar-track{ background:transparent; }
+::-webkit-scrollbar-thumb{ background:var(--border-2); border-radius:8px; }
+a{color:inherit;}
+button{ font-family:inherit; }
+:focus-visible{ outline:2px solid var(--red-2); outline-offset:2px; border-radius:6px; }
 
-  .wrap {
-    max-width: 980px;
-    margin: 0 auto;
-    padding: 48px 24px 80px;
-    position: relative;
-    z-index: 1;
-  }
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--red-2);
+}
+.h-display{ font-family:var(--font-display); letter-spacing:.02em; font-weight:400; line-height:.9; }
 
-  .eyebrow {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    letter-spacing: 0.18em;
-    color: var(--radar);
-    text-transform: uppercase;
-  }
-  h1 {
-    font-family: 'Rajdhani', sans-serif;
-    font-weight: 700;
-    font-size: clamp(32px, 5vw, 52px);
-    letter-spacing: 0.01em;
-    margin: 6px 0 4px;
-    text-transform: uppercase;
-  }
-  .sub {
-    color: var(--muted);
-    font-size: 15px;
-    max-width: 560px;
-    line-height: 1.5;
-    margin-bottom: 36px;
-  }
+/* ============ APP SHELL ============ */
+#app{ display:flex; flex-direction:column; min-height:100vh; }
 
-  .panel {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 28px;
-    margin-bottom: 28px;
-  }
-  .panel-title {
-    font-family: 'Rajdhani', sans-serif;
-    font-weight: 600;
-    font-size: 15px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--amber);
-    margin: 0 0 18px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .panel-title::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    background: var(--amber);
-    display: inline-block;
-    transform: rotate(45deg);
-  }
+/* ---- header com brand + menu horizontal no topo ---- */
+.app-header{
+  position:sticky; top:0; z-index:40;
+  background:linear-gradient(180deg, var(--bg-2), var(--bg));
+  border-bottom:1px solid var(--border);
+}
+.header-top{
+  display:flex; align-items:center; gap:14px;
+  padding:16px 28px 12px;
+}
+.brand{
+  width:38px; height:38px;
+  border-radius:11px;
+  background:linear-gradient(155deg, var(--red), #8f0f1f);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display);
+  font-size:19px;
+  color:#fff;
+  box-shadow:0 0 0 1px rgba(255,255,255,.06) inset, 0 6px 18px -6px var(--red-glow);
+  flex-shrink:0;
+}
+.brand-word{ font-family:var(--font-display); font-size:20px; letter-spacing:.06em; color:#fff; }
+.pulse-dot{
+  width:7px; height:7px; border-radius:50%; background:var(--red); margin-left:auto;
+  box-shadow:0 0 0 0 var(--red-glow);
+  animation:pulseDot 2.2s infinite;
+  flex-shrink:0;
+}
+@keyframes pulseDot{
+  0%{ box-shadow:0 0 0 0 rgba(255,43,69,.55); }
+  70%{ box-shadow:0 0 0 9px rgba(255,43,69,0); }
+  100%{ box-shadow:0 0 0 0 rgba(255,43,69,0); }
+}
+.top-nav{
+  display:flex; gap:6px;
+  padding:0 22px 12px;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.top-nav::-webkit-scrollbar{ display:none; }
+.top-item{
+  display:flex; align-items:center; gap:8px;
+  padding:9px 16px;
+  border-radius:999px;
+  cursor:pointer;
+  color:var(--text-mut);
+  background:transparent;
+  border:1px solid transparent;
+  white-space:nowrap;
+  flex-shrink:0;
+  transition:background .18s ease, color .18s ease, border-color .18s ease;
+}
+.top-item svg{ width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.7; flex-shrink:0; }
+.top-item span{ font-size:12.5px; font-weight:700; letter-spacing:.02em; }
+.top-item:hover{ color:var(--text); background:var(--surface); }
+.top-item.active{
+  color:#fff;
+  background:linear-gradient(155deg, rgba(255,43,69,.18), rgba(255,43,69,.04));
+  border-color:rgba(255,43,69,.35);
+}
+.top-item.active svg{ filter:drop-shadow(0 0 6px var(--red-glow)); stroke:var(--red-2); }
 
-  label {
-    display: block;
-    font-size: 12px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 6px;
-    font-family: 'JetBrains Mono', monospace;
-  }
-  input[type="text"], input[type="password"], input[type="number"] {
-    width: 100%;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    color: var(--text);
-    padding: 11px 12px;
-    border-radius: 4px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 14px;
-    outline: none;
-    transition: border-color 0.15s;
-  }
-  input:focus {
-    border-color: var(--amber-dim);
-  }
-  .field { margin-bottom: 18px; }
-  .row {
-    display: grid;
-    grid-template-columns: 1fr 160px;
-    gap: 16px;
-  }
-  .hint {
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 6px;
-    line-height: 1.5;
-  }
-  .hint strong { color: var(--amber); font-weight: 500; }
+/* ---- main ---- */
+.main{ flex:1; min-width:0; padding-bottom:40px; }
+.topbar{
+  position:sticky; top:0; z-index:30;
+  backdrop-filter:blur(14px) saturate(140%);
+  background:rgba(9,9,11,.72);
+  border-bottom:1px solid var(--border);
+  padding:18px 28px;
+  display:flex; align-items:center; gap:18px;
+}
+.topbar h1{ margin:0; font-family:var(--font-display); font-size:30px; letter-spacing:.02em; }
+.topbar .sub{ color:var(--text-mut); font-size:13px; margin-top:-2px; }
+.search-wrap{
+  margin-left:auto;
+  position:relative;
+  width:min(320px, 40vw);
+}
+.search-wrap input{
+  width:100%;
+  background:var(--surface);
+  border:1px solid var(--border-2);
+  color:var(--text);
+  border-radius:999px;
+  padding:10px 16px 10px 38px;
+  font-size:13.5px;
+  font-family:var(--font-body);
+}
+.search-wrap input::placeholder{ color:var(--text-mut2); }
+.search-wrap input:focus{ border-color:var(--red); }
+.search-wrap svg{ position:absolute; left:13px; top:50%; transform:translateY(-50%); width:16px; height:16px; stroke:var(--text-mut); fill:none; stroke-width:2; }
 
-  button {
-    background: var(--amber);
-    color: #1a1400;
-    border: none;
-    font-family: 'Rajdhani', sans-serif;
-    font-weight: 700;
-    font-size: 15px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 13px 28px;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: transform 0.1s, background 0.15s;
-  }
-  button:hover:not(:disabled) { background: #f2b453; }
-  button:active:not(:disabled) { transform: scale(0.98); }
-  button:disabled {
-    background: var(--line);
-    color: var(--muted);
-    cursor: not-allowed;
-  }
-  button:focus-visible {
-    outline: 2px solid var(--radar);
-    outline-offset: 2px;
-  }
+.section-pad{ padding:26px 28px 8px; }
+.pulse-rule{
+  height:2px; border:none; margin:0 0 26px;
+  background:linear-gradient(90deg, var(--red) 0%, rgba(255,43,69,.15) 35%, transparent 70%);
+  position:relative;
+}
 
-  .status {
-    margin-top: 18px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    color: var(--muted);
-    min-height: 18px;
-  }
-  .status.active { color: var(--radar); }
-  .status.error { color: var(--danger); }
+/* filter chips */
+.chiprow{ display:flex; gap:8px; flex-wrap:wrap; padding:0 28px 22px; }
+.chip{
+  font-family:var(--font-mono);
+  font-size:11.5px;
+  letter-spacing:.03em;
+  padding:8px 14px;
+  border-radius:999px;
+  border:1px solid var(--border-2);
+  background:var(--surface);
+  color:var(--text-mut);
+  cursor:pointer;
+  white-space:nowrap;
+  transition:all .15s ease;
+}
+.chip:hover{ color:var(--text); border-color:var(--text-mut); }
+.chip.active{ background:var(--red); border-color:var(--red); color:#fff; }
 
-  .progress-track {
-    height: 4px;
-    background: var(--line);
-    border-radius: 2px;
-    margin-top: 10px;
-    overflow: hidden;
-    display: none;
-  }
-  .progress-track.show { display: block; }
-  .progress-bar {
-    height: 100%;
-    background: var(--radar);
-    width: 0%;
-    transition: width 0.3s ease;
-  }
+/* grid + cards */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(230px, 1fr));
+  gap:16px;
+  padding:0 28px 20px;
+}
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+  cursor:pointer;
+  transition:transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+  display:flex; flex-direction:column;
+}
+.card:hover{ transform:translateY(-3px); border-color:var(--border-2); box-shadow:0 14px 30px -16px rgba(0,0,0,.6); }
+.card-media{
+  aspect-ratio:4/3;
+  background:var(--surface-2);
+  position:relative;
+  overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+.card-media img{ width:100%; height:100%; object-fit:cover; display:block; }
+.card-media svg.pictogram{ width:50%; height:50%; }
+.card-media svg.pictogram .pic-badge{ fill:var(--surface-3); }
+.card-media svg.pictogram .pic-ring{ fill:none; stroke:var(--border-2); stroke-width:1; }
+.card:hover .card-media svg.pictogram .pic-badge{ fill:var(--red-dim); }
+.card:hover .card-media svg.pictogram .pic-ring{ stroke:rgba(255,43,69,.4); }
+.eq-main{ fill:#e7e6ea; }
+.eq-accent{ fill:var(--red); filter:drop-shadow(0 0 4px var(--red-glow)); }
+.eq-badgeAlt{ fill:#9a99a0; }
+.eq-line{ stroke:#141416; }
+.eq-line-thick{ stroke:var(--red); filter:drop-shadow(0 0 3px var(--red-glow)); }
+.eq-ring2{ fill:none; stroke:#e7e6ea; stroke-width:6; }
+.card-media .lvl{
+  position:absolute; top:9px; right:9px;
+  font-family:var(--font-mono); font-size:9.5px; letter-spacing:.05em;
+  padding:4px 8px; border-radius:999px;
+  background:rgba(0,0,0,.55); backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.08);
+  color:var(--text-mut);
+}
+.card-body{ padding:13px 14px 15px; display:flex; flex-direction:column; gap:6px; flex:1; }
+.card-body .tag{ font-family:var(--font-mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--red-2); }
+.card-body h3{ margin:0; font-size:15.5px; font-weight:700; line-height:1.25; }
+.card-body .meta{ margin-top:auto; display:flex; gap:10px; color:var(--text-mut2); font-size:11.5px; font-family:var(--font-mono); }
+.card-body .meta span{ display:flex; align-items:center; gap:4px; }
+.card-body .meta svg{ width:12px; height:12px; stroke:currentColor; fill:none; stroke-width:2; }
 
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-  }
-  th {
-    text-align: left;
-    font-family: 'Rajdhani', sans-serif;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    font-size: 12px;
-    color: var(--muted);
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--line);
-    cursor: pointer;
-    user-select: none;
-    white-space: nowrap;
-  }
-  th:hover { color: var(--amber); }
-  th.sorted { color: var(--amber); }
-  td {
-    padding: 12px;
-    border-bottom: 1px solid var(--line);
-    white-space: nowrap;
-  }
-  td.rank {
-    font-family: 'Rajdhani', sans-serif;
-    font-weight: 700;
-    font-size: 16px;
-    color: var(--amber);
-    width: 44px;
-  }
-  tr:hover td { background: rgba(232, 163, 61, 0.04); }
-  tr:last-child td { border-bottom: none;}
-  .name-cell { color: var(--text); font-weight: 500; font-family: 'Inter', sans-serif; }
+.empty-state{
+  margin:10px 28px; padding:34px 22px; text-align:center;
+  border:1px dashed var(--border-2); border-radius:var(--radius);
+  color:var(--text-mut);
+}
+.skeleton{
+  background:linear-gradient(90deg, var(--surface) 0%, var(--surface-2) 50%, var(--surface) 100%);
+  background-size:200% 100%;
+  animation:shimmer 1.3s infinite;
+}
+@keyframes shimmer{ 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }
 
-  .empty {
-    color: var(--muted);
-    font-size: 14px;
-    padding: 32px 0;
-    text-align: center;
-  }
+/* hero */
+.hero{
+  margin:18px 28px 6px;
+  border-radius:20px;
+  padding:30px 26px;
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(500px 260px at 85% -20%, rgba(255,43,69,.35), transparent 65%),
+    linear-gradient(160deg, #17141a, #0c0b0d 70%);
+  border:1px solid var(--border-2);
+}
+.hero .eyebrow{ margin-bottom:8px; display:block; }
+.hero h2{ margin:0 0 8px; font-family:var(--font-display); font-size:clamp(30px,5vw,46px); line-height:.95; }
+.hero p{ margin:0; color:var(--text-mut); max-width:520px; font-size:14px; line-height:1.55; }
+.hero-stats{ display:flex; gap:24px; margin-top:20px; flex-wrap:wrap; }
+.hero-stats .stat b{ display:block; font-family:var(--font-display); font-size:26px; color:#fff; }
+.hero-stats .stat span{ font-family:var(--font-mono); font-size:10.5px; color:var(--text-mut); letter-spacing:.05em; text-transform:uppercase; }
 
-  .footnote {
-    margin-top: 20px;
-    font-size: 12px;
-    color: var(--muted);
-    line-height: 1.6;
-  }
+/* ---- modal / detail drawer ---- */
+.overlay{
+  position:fixed; inset:0; background:rgba(4,4,5,.7); backdrop-filter:blur(3px);
+  z-index:90; display:none; align-items:flex-end; justify-content:center;
+}
+.overlay.open{ display:flex; }
+.drawer{
+  width:100%; max-width:640px; max-height:92vh;
+  background:var(--bg-2);
+  border:1px solid var(--border-2);
+  border-bottom:none;
+  border-radius:22px 22px 0 0;
+  overflow-y:auto;
+  animation:slideUp .28s cubic-bezier(.2,.8,.25,1);
+  position:relative;
+}
+@keyframes slideUp{ from{ transform:translateY(100%);} to{ transform:translateY(0);} }
+@media(min-width:760px){
+  .overlay{ align-items:center; }
+  .drawer{ border-radius:22px; border-bottom:1px solid var(--border-2); max-height:88vh; }
+}
+.drawer-media{ aspect-ratio:16/9; background:var(--surface-2); position:relative; display:flex; align-items:center; justify-content:center; }
+.drawer-media img{ width:100%; height:100%; object-fit:cover; }
+.drawer-media svg.pictogram{ width:40%; height:40%; }
+.drawer-media svg.pictogram .pic-badge{ fill:var(--surface-3); }
+.drawer-media svg.pictogram .pic-ring{ fill:none; stroke:var(--border-2); stroke-width:1; }
+.drawer-close{
+  position:absolute; top:14px; right:14px; z-index:5;
+  width:34px; height:34px; border-radius:50%;
+  background:rgba(0,0,0,.55); backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.1);
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  color:#fff;
+}
+.drawer-close svg{ width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2.2; }
+.drawer-body{ padding:22px 24px 40px; }
+.drawer-body .tag{ font-family:var(--font-mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--red-2); }
+.drawer-body h2{ font-family:var(--font-display); font-size:32px; margin:6px 0 12px; letter-spacing:.01em; }
+.badgerow{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+.badge{
+  font-family:var(--font-mono); font-size:11px; padding:6px 11px; border-radius:8px;
+  background:var(--surface); border:1px solid var(--border-2); color:var(--text-mut);
+  display:flex; align-items:center; gap:6px;
+}
+.badge svg{ width:13px; height:13px; stroke:var(--red-2); fill:none; stroke-width:2; }
+.drawer-body h4{
+  font-family:var(--font-mono); font-size:11.5px; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--text); margin:26px 0 12px; display:flex; align-items:center; gap:9px;
+}
+.drawer-body h4::before{ content:''; width:14px; height:2px; background:var(--red); display:inline-block; }
+.steps{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px; }
+.steps li{ display:flex; gap:12px; font-size:14.5px; line-height:1.55; color:#dcdbe0; }
+.steps li .num{
+  font-family:var(--font-display); font-size:19px; color:var(--red-2); flex-shrink:0; width:26px;
+}
+.pillist{ margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:9px; }
+.pillist li{
+  font-size:13.8px; color:#dcdbe0; line-height:1.5; padding-left:18px; position:relative;
+}
+.pillist.dica li::before{ content:''; position:absolute; left:0; top:8px; width:6px; height:6px; border-radius:50%; background:var(--ok); }
+.pillist.erro li::before{ content:''; position:absolute; left:0; top:8px; width:6px; height:6px; border-radius:50%; background:var(--red); }
+.attribution{ margin-top:26px; font-size:11px; color:var(--text-mut2); font-family:var(--font-mono); }
+.attribution a{ color:var(--text-mut); }
+
+@media(max-width:860px){
+  .header-top{ padding:14px 18px 10px; }
+  .top-nav{ padding:0 14px 12px; }
+  .top-item span{ font-size:11.5px; }
+  .topbar{ padding:16px 18px; }
+  .topbar h1{ font-size:25px; }
+  .search-wrap{ width:100%; }
+  .section-pad, .chiprow, .grid, .empty-state{ padding-left:18px; padding-right:18px; }
+  .hero{ margin:14px 18px 4px; padding:24px 20px; }
+}
 </style>
 </head>
 <body>
-
-<svg class="zone" viewBox="0 0 640 640">
-  <circle class="ring1" cx="320" cy="320" r="300"/>
-  <circle class="ring2" cx="320" cy="320" r="210"/>
-  <circle class="ring3" cx="320" cy="320" r="120"/>
-</svg>
-
-<div class="wrap">
-  <div class="eyebrow">PUBG · Steam · Relatório de Squad</div>
-  <h1>Ranking do Squad</h1>
-  <p class="sub">Busca o histórico recente de cada jogador direto da API oficial do PUBG e monta um ranking comparando desempenho dentro do grupo.</p>
-
-  <div class="panel">
-    <div class="panel-title">Configuração</div>
-
-    <div class="field">
-      <label for="apiKey">Chave da API (developer.pubg.com)</label>
-      <input type="password" id="apiKey" placeholder="cole sua API key aqui" autocomplete="off">
-      <div class="hint">A chave fica só na memória desta aba — não é salva em disco nem enviada a nenhum lugar além de <strong>api.pubg.com</strong>. Feche a página e ela some.</div>
-    </div>
-
-    <div class="field">
-      <label for="players">Jogadores do squad (nomes exatos da Steam, separados por vírgula)</label>
-      <input type="text" id="players" placeholder="ex: Jogador1, Jogador2, Jogador3">
-    </div>
-
-    <div class="row">
-      <div class="field">
-        <label for="matchCount">Partidas recentes por jogador</label>
-        <input type="number" id="matchCount" value="10" min="1" max="20">
-        <div class="hint">Chave gratuita permite <strong>10 chamadas/min</strong>. Valores maiores demoram mais (a página respeita o limite automaticamente).</div>
-      </div>
-      <div class="field" style="display:flex; align-items:flex-end;">
-        <button id="startBtn" style="width:100%;">Gerar ranking</button>
-      </div>
-    </div>
-
-    <div class="status" id="status"></div>
-    <div class="progress-track" id="progressTrack"><div class="progress-bar" id="progressBar"></div></div>
-  </div>
-
-  <div class="panel" id="resultsPanel" style="display:none;">
-    <div class="panel-title">Ranking</div>
-    <div id="resultsArea"></div>
-    <div class="footnote">Ordenado por <strong>pontuação</strong> (combinação de vitórias, colocação média e abates). Clique em qualquer coluna pra reordenar.</div>
-  </div>
+<div id="app"></div>
+<div class="overlay" id="overlay">
+  <div class="drawer" id="drawer"></div>
 </div>
-
 <script>
-const SHARD = 'steam';
-const API_BASE = 'https://api.pubg.com/shards/' + SHARD;
-const MIN_GAP_MS = 6500; // margem de segurança sobre o limite de 10 req/min
+/* ============================================================
+   FORJA — banco de exercícios com curadoria própria
+   Cardio, Calistenia, Crossfit/HIIT e Alongamento.
+   (Musculação é carregada dinamicamente da base aberta wger.de)
+   ============================================================ */
 
-let lastRequestTime = 0;
+const DIFICULDADE = { ini:'Iniciante', int:'Intermediário', avc:'Avançado' };
 
-async function throttledFetch(url, apiKey, attempt = 0) {
-  const now = Date.now();
-  const wait = Math.max(0, MIN_GAP_MS - (now - lastRequestTime));
-  if (wait > 0) await new Promise(r => setTimeout(r, wait));
-  lastRequestTime = Date.now();
-
-  const res = await fetch(url, {
-    headers: {
-      'Authorization': 'Bearer ' + apiKey,
-      'Accept': 'application/vnd.api+json'
-    }
-  });
-
-  if (res.status === 429 && attempt < 4) {
-    const retryAfter = parseInt(res.headers.get('Retry-After') || '10', 10);
-    await new Promise(r => setTimeout(r, (retryAfter + 1) * 1000));
-    return throttledFetch(url, apiKey, attempt + 1);
+const CARDIO = [
+  {
+    id:'car-corrida', nome:'Corrida contínua', pic:'run', nivel:'ini',
+    equipamento:'Nenhum / esteira', duracao:'20–40 min', musculos:'Sistema cardiorrespiratório, pernas',
+    resumo:'Base de qualquer condicionamento — melhora capacidade aeróbica e queima calórica de forma sustentada.',
+    passos:[
+      'Aqueça 5 minutos caminhando ou trotando bem leve.',
+      'Mantenha o tronco ereto, olhar no horizonte e ombros relaxados, sem tensionar o pescoço.',
+      'O pé deve tocar o chão embaixo do quadril (não muito à frente), amortecendo o impacto.',
+      'Respire de forma ritmada — inspire pelo nariz e expire pela boca, sem prender o ar.',
+      'Mantenha um ritmo em que você consiga falar frases curtas sem ficar totalmente ofegante (zona aeróbica).',
+      'Desacelere nos últimos 5 minutos até uma caminhada para o resfriamento.'
+    ],
+    dicas:['Aumente a distância ou o tempo em no máximo 10% por semana.','Invista em um tênis com amortecimento adequado ao seu tipo de pisada.','Varie o percurso para manter a motivação.'],
+    erros:['Passada muito longa (overstriding), que aumenta o impacto no joelho.','Começar rápido demais e não conseguir sustentar o ritmo.']
+  },
+  {
+    id:'car-bike', nome:'Bicicleta ergométrica', pic:'bike', nivel:'ini',
+    equipamento:'Bicicleta ergométrica', duracao:'20–45 min', musculos:'Quadríceps, posterior de coxa, panturrilha',
+    resumo:'Cardio de baixo impacto, ótimo para quem tem restrição articular no joelho ou quadril.',
+    passos:[
+      'Ajuste o banco na altura do quadril: com o pedal no ponto mais baixo, o joelho deve ficar levemente flexionado.',
+      'Comece pedalando 3 minutos em ritmo leve para aquecer.',
+      'Mantenha a cadência entre 70–90 rotações por minuto na maior parte do treino.',
+      'Apoie o peso nos ísquios (ossos do quadril), não nas mãos guiadoras.',
+      'Alterne blocos de ritmo forte (1–2 min) com blocos leves (2–3 min) se quiser um estímulo intervalado.',
+      'Finalize com 3–5 minutos de pedalada leve para desacelerar a frequência cardíaca.'
+    ],
+    dicas:['Selim muito baixo sobrecarrega o joelho — confira o ajuste antes de começar.','Use a resistência para controlar a intensidade, não apenas a cadência.'],
+    erros:['Selim na altura errada, gerando dor no joelho.','Curvar demais a coluna, apoiando o peso todo nos punhos.']
+  },
+  {
+    id:'car-corda', nome:'Pular corda', pic:'jumprope', nivel:'int',
+    equipamento:'Corda de pular', duracao:'3–5 séries de 1 min', musculos:'Panturrilha, ombros, core',
+    resumo:'Cardio de alta densidade — poucos minutos geram um gasto calórico elevado e melhora coordenação.',
+    passos:[
+      'Segure as extremidades da corda com os punhos, cotovelos próximos ao corpo.',
+      'Gire a corda principalmente com o pulso, não com o braço inteiro.',
+      'Salte apenas o suficiente para a corda passar (2–3 cm do chão), aterrissando na ponta dos pés.',
+      'Mantenha os joelhos levemente flexionados para absorver o impacto.',
+      'Trabalhe em blocos de 30–60 segundos com descanso igual, repetindo por 3 a 5 séries.',
+      'Se errar o ritmo, pare, respire e recomece — não force para "recuperar" o número de saltos.'
+    ],
+    dicas:['Pise em superfície com algum amortecimento (nunca concreto puro).','Comece sem a corda, só simulando o salto, se ainda não tiver ritmo.'],
+    erros:['Saltar muito alto, gastando energia à toa e aumentando o impacto.','Girar a corda com o braço inteiro em vez do pulso.']
+  },
+  {
+    id:'car-escada', nome:'Escada / step', pic:'stairs', nivel:'int',
+    equipamento:'Escada, step ou caixote', duracao:'15–25 min', musculos:'Glúteos, quadríceps, panturrilha',
+    resumo:'Excelente para condicionamento e fortalecimento de membros inferiores ao mesmo tempo.',
+    passos:[
+      'Suba um degrau (ou o step) apoiando o pé todo, não só a ponta.',
+      'Empurre o chão com o calcanhar da perna que sobe para ativar o glúteo.',
+      'Desça com controle, sem "deixar o corpo cair" — 2 segundos de descida.',
+      'Alterne a perna que lidera a subida a cada série.',
+      'Mantenha o tronco levemente inclinado à frente, sem arredondar as costas.'
+    ],
+    dicas:['Aumente a intensidade subindo dois degraus de cada vez, se disponível.','Use os braços em movimento alternado para elevar a frequência cardíaca.'],
+    erros:['Apoiar só a ponta do pé, sobrecarregando o tornozelo.','Usar impulso do corpo em vez da força da perna.']
+  },
+  {
+    id:'car-remo', nome:'Remo (ergômetro)', pic:'row', nivel:'int',
+    equipamento:'Remo ergométrico', duracao:'15–20 min', musculos:'Costas, pernas, core, braços',
+    resumo:'Um dos cardios mais completos: recruta praticamente o corpo todo em cada remada.',
+    passos:[
+      'Sequência da remada: primeiro empurre com as pernas, depois incline o tronco para trás, só então puxe com os braços.',
+      'No retorno, inverta a ordem: solte os braços, incline o tronco à frente, depois dobre os joelhos.',
+      'Mantenha a coluna neutra o tempo todo — não arredonde a lombar.',
+      'Puxe a barra até a altura das costelas baixas, cotovelos próximos ao corpo.',
+      'Estabeleça um ritmo constante (cerca de 22–26 remadas por minuto) antes de aumentar a força de cada puxada.'
+    ],
+    dicas:['A força vem das pernas — pense "empurrar" mais do que "puxar".','Mantenha os ombros longe das orelhas durante todo o movimento.'],
+    erros:['Puxar com os braços antes de estender as pernas.','Curvar a lombar na fase final da puxada.']
+  },
+  {
+    id:'car-hiit-caminhada', nome:'Caminhada inclinada', pic:'stairs', nivel:'ini',
+    equipamento:'Esteira com inclinação', duracao:'25–35 min', musculos:'Glúteos, posterior de coxa, panturrilha',
+    resumo:'Baixíssimo impacto e alto gasto calórico — ótima opção para iniciantes ou dias de recuperação ativa.',
+    passos:[
+      'Configure uma inclinação entre 8% e 15%, velocidade de caminhada confortável.',
+      'Não se apoie no corrimão — isso reduz o trabalho muscular e o gasto calórico.',
+      'Mantenha o tronco ereto, dando passadas naturais, sem encurtar demais.',
+      'Ajuste inclinação ou velocidade conforme sua respiração fica mais ofegante.',
+      'Reduza gradualmente a inclinação nos últimos minutos para desacelerar.'
+    ],
+    dicas:['Ótima opção de cardio para quem tem dor no joelho em corridas.','Combine com uma leve inclinação lateral do braço para ativar o core.'],
+    erros:['Segurar no corrimão durante todo o exercício.','Passadas curtas demais, "arrastando" o pé.']
+  },
+  {
+    id:'car-jumping-jack', nome:'Polichinelo', pic:'jumpingjack', nivel:'ini',
+    equipamento:'Nenhum', duracao:'4 séries de 30–45s', musculos:'Corpo todo, sistema cardiovascular',
+    resumo:'Clássico de aquecimento ou finalizador — eleva a frequência cardíaca rapidamente sem equipamento.',
+    passos:[
+      'Fique em pé, pés juntos e braços ao lado do corpo.',
+      'Salte abrindo as pernas na largura dos ombros enquanto eleva os braços acima da cabeça.',
+      'Salte novamente voltando à posição inicial, braços e pernas juntos.',
+      'Mantenha os joelhos levemente flexionados ao aterrissar, absorvendo o impacto.',
+      'Repita em ritmo constante pelo tempo determinado.'
+    ],
+    dicas:['Aterrisse sempre na ponta do pé antes de apoiar o calcanhar.','Mantenha o abdômen levemente contraído para proteger a lombar.'],
+    erros:['Aterrissar com a perna travada (sem flexão no joelho).','Perder o ritmo e "andar" o movimento em vez de saltar.']
+  },
+  {
+    id:'car-natacao', nome:'Natação (nado livre)', pic:'run', nivel:'int',
+    equipamento:'Piscina', duracao:'20–40 min', musculos:'Corpo todo, baixo impacto articular',
+    resumo:'Trabalha o corpo inteiro sem impacto nas articulações — excelente complemento ou alternativa ao treino de força.',
+    passos:[
+      'Aqueça com 100–200m de nado leve antes de acelerar o ritmo.',
+      'Mantenha o corpo o mais alinhado e horizontal possível na água.',
+      'Coordene a respiração lateral com o ciclo de braçadas, sem prender o ar.',
+      'Alterne estilos (crawl, costas, peito) para variar grupos musculares.',
+      'Finalize com um bloco de nado leve para desacelerar.'
+    ],
+    dicas:['Aulas com um técnico melhoram muito a eficiência e reduzem o cansaço precoce.','Use nadadeiras leves no início para ganhar confiança na respiração.'],
+    erros:['Levantar demais a cabeça para respirar, desalinhando o corpo.','Prender a respiração em vez de expirar debaixo d\u2019água.']
   }
-  if (!res.ok) {
-    const body = await res.text().catch(() => '');
-    throw new Error('HTTP ' + res.status + (body ? ' — ' + body.slice(0, 200) : ''));
+];
+
+const CALISTENIA = [
+  {
+    id:'cal-flexao', nome:'Flexão de braço', pic:'pushup', nivel:'ini',
+    equipamento:'Nenhum', duracao:'3–4 séries de 8–15 rep.', musculos:'Peito, tríceps, ombro anterior, core',
+    resumo:'O exercício de empurrar mais fundamental do treino com peso corporal.',
+    passos:[
+      'Apoie as mãos no chão, um pouco mais largas que os ombros, dedos apontando à frente.',
+      'Estenda as pernas para trás, apoiando na ponta dos pés, corpo formando uma linha reta da cabeça ao calcanhar.',
+      'Contraia o abdômen e o glúteo para não deixar o quadril cair ou subir.',
+      'Desça flexionando os cotovelos a cerca de 45° do tronco, até o peito quase tocar o chão.',
+      'Empurre o chão para voltar à posição inicial, expirando na subida.',
+      'Se for iniciante, apoie os joelhos no chão para reduzir a carga.'
+    ],
+    dicas:['Olhe para um ponto no chão à frente, não para frente, para manter o pescoço neutro.','Progrida a dificuldade elevando os pés em um banco antes de tentar variações unilaterais.'],
+    erros:['Deixar o quadril "afundar", sobrecarregando a lombar.','Cotovelos totalmente abertos a 90°, forçando o ombro.']
+  },
+  {
+    id:'cal-barra', nome:'Barra fixa (pull-up)', pic:'pullup', nivel:'avc',
+    equipamento:'Barra fixa', duracao:'3–5 séries até a falha', musculos:'Costas (dorsais), bíceps, antebraço',
+    resumo:'Um dos melhores indicadores de força relativa — puxar o próprio peso corporal.',
+    passos:[
+      'Segure a barra com as mãos um pouco mais largas que os ombros, pegada pronada (palmas à frente).',
+      'Comece pendurado com os braços totalmente estendidos, ombros ativos (sem "afundar").',
+      'Puxe o corpo para cima levando o peito em direção à barra, cotovelos apontando para baixo.',
+      'Suba até o queixo ultrapassar a linha da barra.',
+      'Desça controladamente até a extensão total do braço antes de iniciar a próxima repetição.'
+    ],
+    dicas:['Se ainda não consegue nenhuma repetição, treine com elástico de auxílio ou negativas (descida controlada).','Evite balançar o corpo (kipping) até dominar a versão estrita.'],
+    erros:['Usar impulso das pernas ou balanço do tronco para "ajudar" a subida.','Não descer totalmente entre as repetições.']
+  },
+  {
+    id:'cal-dip', nome:'Paralelas (dips)', pic:'dip', nivel:'int',
+    equipamento:'Barras paralelas', duracao:'3–4 séries de 6–12 rep.', musculos:'Tríceps, peito inferior, ombro',
+    resumo:'Excelente exercício de empurrar vertical para peito e tríceps.',
+    passos:[
+      'Apoie-se nas barras com os braços estendidos, corpo levemente inclinado à frente.',
+      'Desça flexionando os cotovelos até formarem cerca de 90°, mantendo-os próximos ao corpo.',
+      'Sinta o alongamento no peito e ombro na parte de baixo, sem descer além do conforto do ombro.',
+      'Empurre de volta à extensão total, sem travar bruscamente o cotovelo.',
+      'Mantenha o pescoço neutro e o core contraído durante todo o movimento.'
+    ],
+    dicas:['Incline mais o tronco à frente para focar mais no peito; mantenha-se mais ereto para focar no tríceps.','Se for difícil, use uma faixa elástica de apoio sob os joelhos.'],
+    erros:['Descer além do ponto confortável do ombro, gerando dor articular.','Deixar os cotovelos "voarem" para os lados.']
+  },
+  {
+    id:'cal-agachamento', nome:'Agachamento livre (bodyweight)', pic:'squat', nivel:'ini',
+    equipamento:'Nenhum', duracao:'3–4 séries de 15–20 rep.', musculos:'Quadríceps, glúteos, posterior de coxa',
+    resumo:'Padrão de movimento fundamental — base para qualquer variação com peso no futuro.',
+    passos:[
+      'Fique em pé com os pés na largura dos ombros, pontas levemente para fora.',
+      'Inicie o movimento levando o quadril para trás, como se fosse sentar em uma cadeira.',
+      'Desça mantendo o peito erguido e o peso distribuído em todo o pé (não só na ponta).',
+      'Desça até a coxa ficar paralela ao chão (ou mais, se a mobilidade permitir).',
+      'Empurre o chão com os pés para subir, estendendo quadril e joelho juntos.'
+    ],
+    dicas:['Os joelhos podem e devem ultrapassar levemente a ponta do pé — isso não é um problema em si.','Grave-se de lado para checar a profundidade e o alinhamento da coluna.'],
+    erros:['Deixar os joelhos "colapsarem" para dentro durante a subida.','Levantar o calcanhar do chão.']
+  },
+  {
+    id:'cal-prancha', nome:'Prancha isométrica', pic:'plank', nivel:'ini',
+    equipamento:'Nenhum', duracao:'3–4 séries de 30–60s', musculos:'Core (reto abdominal, transverso, lombar)',
+    resumo:'Exercício isométrico fundamental para estabilidade de tronco e proteção da coluna.',
+    passos:[
+      'Apoie os antebraços no chão, cotovelos alinhados abaixo dos ombros.',
+      'Estenda as pernas para trás, apoiado na ponta dos pés, corpo em linha reta.',
+      'Contraia o abdômen "puxando o umbigo para dentro" e aperte levemente o glúteo.',
+      'Mantenha o pescoço neutro, olhando para um ponto no chão à frente das mãos.',
+      'Respire normalmente durante todo o tempo isométrico, sem prender o ar.'
+    ],
+    dicas:['Priorize qualidade sobre tempo — 30s perfeitos valem mais que 60s com o quadril caído.','Aumente a dificuldade elevando uma perna ou um braço por vez.'],
+    erros:['Deixar o quadril subir demais (formando um "telhado") ou cair (arqueando a lombar).','Prender a respiração.']
+  },
+  {
+    id:'cal-afundo', nome:'Afundo (lunge)', pic:'lunge', nivel:'ini',
+    equipamento:'Nenhum', duracao:'3 séries de 10–12 rep. por perna', musculos:'Quadríceps, glúteos, estabilizadores do quadril',
+    resumo:'Excelente para corrigir assimetrias entre as pernas e fortalecer de forma unilateral.',
+    passos:[
+      'Fique em pé e dê um passo à frente com uma perna, mantendo o tronco ereto.',
+      'Desça flexionando ambos os joelhos até o de trás quase tocar o chão.',
+      'O joelho da frente deve ficar alinhado com o tornozelo, sem ultrapassar demais a ponta do pé.',
+      'Empurre com o calcanhar da perna da frente para voltar à posição inicial.',
+      'Complete todas as repetições de um lado antes de trocar de perna (ou alterne, conforme o treino).'
+    ],
+    dicas:['Dê um passo mais longo para focar mais no glúteo; mais curto foca mais no quadríceps.','Mantenha o tronco na vertical, sem inclinar para compensar o equilíbrio.'],
+    erros:['Deixar o joelho da frente "cair" para dentro.','Passo curto demais, tirando a tensão do glúteo.']
+  },
+  {
+    id:'cal-mountain', nome:'Escalador (mountain climber)', pic:'mountainclimber', nivel:'int',
+    equipamento:'Nenhum', duracao:'4 séries de 30–40s', musculos:'Core, quadríceps, ombro',
+    resumo:'Combina fortalecimento de core com componente cardiovascular.',
+    passos:[
+      'Comece em posição de prancha alta, mãos abaixo dos ombros, corpo alinhado.',
+      'Leve um joelho em direção ao peito, mantendo o quadril baixo e estável.',
+      'Volte a perna à posição inicial e repita com a perna oposta, em ritmo de "corrida" no lugar.',
+      'Mantenha o abdômen contraído para o quadril não balançar de um lado para o outro.',
+      'Controle a velocidade — é melhor ir mais devagar com boa forma do que rápido e desalinhado.'
+    ],
+    dicas:['Olhe para o chão à frente das mãos para manter o pescoço neutro.','Comece mais lento até dominar a estabilidade do quadril.'],
+    erros:['Deixar o quadril subir alto (perde o estímulo de core).','Balançar o tronco de um lado para o outro.']
+  },
+  {
+    id:'cal-elevacao-pernas', nome:'Elevação de pernas (suspenso ou solo)', pic:'plank', nivel:'int',
+    equipamento:'Barra fixa (opcional)', duracao:'3 séries de 10–15 rep.', musculos:'Reto abdominal inferior, flexores do quadril',
+    resumo:'Foca na porção inferior do abdômen, região difícil de isolar em exercícios comuns.',
+    passos:[
+      'Deitado no chão (ou pendurado na barra), mantenha as pernas estendidas.',
+      'Contraia o abdômen antes de iniciar o movimento, evitando usar o impulso da lombar.',
+      'Eleve as pernas até formarem 90° com o tronco (ou o mais alto que conseguir com controle).',
+      'Desça devagar, sem deixar a lombar arquear ou os pés baterem no chão.',
+      'Se estiver na barra, evite balançar o corpo para gerar impulso.'
+    ],
+    dicas:['Flexione levemente os joelhos se a versão com pernas estendidas for muito difícil.','Foque em "levar o quadril" e não só as pernas, para ativar o abdômen inferior.'],
+    erros:['Usar embalo/balanço em vez de força abdominal.','Deixar a lombar arquear ao descer as pernas.']
+  },
+  {
+    id:'cal-piket', nome:'Agachamento pistol (assistido)', pic:'squat', nivel:'avc',
+    equipamento:'Nenhum / apoio', duracao:'3 séries de 5–8 rep. por perna', musculos:'Quadríceps, glúteos, equilíbrio',
+    resumo:'Variação avançada e unilateral do agachamento, exige força e mobilidade elevadas.',
+    passos:[
+      'Fique em pé sobre uma perna, estendendo a outra à frente do corpo.',
+      'Estenda os braços à frente para ajudar no equilíbrio.',
+      'Desça controladamente flexionando o joelho de apoio, mantendo a perna estendida sem tocar o chão.',
+      'Desça o máximo que a mobilidade permitir, idealmente até o quadril abaixo do joelho.',
+      'Empurre o chão com o pé de apoio para retornar à posição inicial.',
+      'Use uma cadeira ou apoio à frente enquanto ainda não tem força/equilíbrio suficiente.'
+    ],
+    dicas:['Treine a mobilidade de tornozelo antes de tentar a versão completa.','Use um banco atrás para limitar a amplitude no início.'],
+    erros:['Perder o equilíbrio por tentar a versão completa cedo demais.','Arredondar as costas para compensar a falta de mobilidade de tornozelo.']
+  },
+  {
+    id:'cal-superman', nome:'Superman (extensão lombar)', pic:'plank', nivel:'ini',
+    equipamento:'Nenhum', duracao:'3 séries de 12–15 rep.', musculos:'Lombar, glúteos, eretores da espinha',
+    resumo:'Fortalece a cadeia posterior, ajudando na postura e prevenindo dores lombares.',
+    passos:[
+      'Deite-se de bruços, braços estendidos à frente da cabeça, pernas estendidas.',
+      'Contraia glúteo e lombar para elevar braços e pernas do chão simultaneamente.',
+      'Segure por 1–2 segundos no ponto mais alto, sem forçar uma hiperextensão exagerada.',
+      'Desça controladamente até quase tocar o chão novamente.',
+      'Mantenha o pescoço neutro, olhando para o chão, não para frente.'
+    ],
+    dicas:['Movimento pequeno e controlado é mais eficaz do que "chicotear" o corpo para cima.','Pode ser feito alternando braço e perna opostos para reduzir a intensidade.'],
+    erros:['Jogar o corpo com impulso em vez de contração muscular controlada.','Hiperestender o pescoço olhando para frente.']
   }
-  return res.json();
-}
+];
 
-function setStatus(msg, cls) {
-  const el = document.getElementById('status');
-  el.textContent = msg;
-  el.className = 'status' + (cls ? ' ' + cls : '');
-}
-
-function setProgress(pct, show) {
-  const track = document.getElementById('progressTrack');
-  const bar = document.getElementById('progressBar');
-  track.classList.toggle('show', !!show);
-  bar.style.width = pct + '%';
-}
-
-let currentData = [];
-let sortKey = 'score';
-let sortDir = -1;
-
-async function runReport() {
-  const apiKey = document.getElementById('apiKey').value.trim();
-  const namesRaw = document.getElementById('players').value.trim();
-  const matchCount = Math.min(20, Math.max(1, parseInt(document.getElementById('matchCount').value, 10) || 10));
-  const names = [...new Set(namesRaw.split(',').map(n => n.trim()).filter(Boolean))];
-
-  if (!apiKey) { setStatus('Cole sua API key antes de continuar.', 'error'); return; }
-  if (names.length === 0) { setStatus('Informe pelo menos um nome de jogador.', 'error'); return; }
-  if (names.length > 10) { setStatus('Máximo de 10 jogadores por consulta (limite da API).', 'error'); return; }
-
-  const btn = document.getElementById('startBtn');
-  btn.disabled = true;
-  document.getElementById('resultsPanel').style.display = 'none';
-  setProgress(0, true);
-
-  try {
-    setStatus('Buscando jogadores...', 'active');
-    const playersUrl = API_BASE + '/players?filter[playerNames]=' + encodeURIComponent(names.join(','));
-    const playersResp = await throttledFetch(playersUrl, apiKey);
-
-    if (!playersResp.data || playersResp.data.length === 0) {
-      throw new Error('Nenhum jogador encontrado. Confira se os nomes estão exatos (case-sensitive).');
-    }
-
-    const foundNames = playersResp.data.map(p => p.attributes.name);
-    const missing = names.filter(n => !foundNames.some(f => f.toLowerCase() === n.toLowerCase()));
-    if (missing.length) {
-      setStatus('Aviso: não encontrado — ' + missing.join(', ') + '. Continuando com os demais...', 'active');
-    }
-
-    // matchId -> lista de nomes do squad que aparecem no histórico daquele id
-    const matchToNames = new Map();
-    for (const p of playersResp.data) {
-      const matchIds = (p.relationships.matches.data || []).slice(0, matchCount).map(m => m.id);
-      for (const id of matchIds) {
-        if (!matchToNames.has(id)) matchToNames.set(id, new Set());
-        matchToNames.get(id).add(p.attributes.name);
-      }
-    }
-
-    const uniqueMatchIds = [...matchToNames.keys()];
-    const stats = {};
-    foundNames.forEach(n => {
-      stats[n] = { name: n, matches: 0, wins: 0, top10: 0, kills: 0, damage: 0, assists: 0, placements: [] };
-    });
-
-    let done = 0;
-    for (const matchId of uniqueMatchIds) {
-      setStatus('Analisando partida ' + (done + 1) + ' de ' + uniqueMatchIds.length + '...', 'active');
-      setProgress(Math.round((done / uniqueMatchIds.length) * 100), true);
-
-      const matchUrl = API_BASE + '/matches/' + matchId;
-      const matchResp = await throttledFetch(matchUrl, apiKey);
-
-      const participants = (matchResp.included || []).filter(i => i.type === 'participant');
-      const namesToFind = matchToNames.get(matchId);
-
-      for (const part of participants) {
-        const pStats = part.attributes.stats;
-        if (namesToFind.has(pStats.name) && stats[pStats.name]) {
-          const s = stats[pStats.name];
-          s.matches += 1;
-          s.kills += pStats.kills || 0;
-          s.damage += pStats.damageDealt || 0;
-          s.assists += pStats.assists || 0;
-          s.placements.push(pStats.winPlace);
-          if (pStats.winPlace === 1) s.wins += 1;
-          if (pStats.winPlace <= 10) s.top10 += 1;
-        }
-      }
-      done++;
-    }
-
-    currentData = Object.values(stats)
-      .filter(s => s.matches > 0)
-      .map(s => {
-        const avgPlacement = s.placements.reduce((a, b) => a + b, 0) / s.placements.length;
-        const winRate = s.wins / s.matches;
-        const avgKills = s.kills / s.matches;
-        const avgDamage = s.damage / s.matches;
-        // pontuação composta: prioriza vitórias e colocação, soma abates como desempate
-        const score = (winRate * 100) + (s.top10 / s.matches * 20) - (avgPlacement * 0.5) + (avgKills * 2);
-        return { ...s, avgPlacement, winRate, avgKills, avgDamage, score };
-      });
-
-    setProgress(100, true);
-    if (currentData.length === 0) {
-      setStatus('Nenhuma partida encontrada no período recente para esses jogadores.', 'error');
-    } else {
-      setStatus('Pronto — ' + uniqueMatchIds.length + ' partidas analisadas.', '');
-      renderTable();
-      document.getElementById('resultsPanel').style.display = 'block';
-    }
-  } catch (err) {
-    setStatus('Erro: ' + err.message, 'error');
-  } finally {
-    btn.disabled = false;
-    setTimeout(() => setProgress(0, false), 1500);
+const CROSSFIT = [
+  {
+    id:'cf-burpee', nome:'Burpee', pic:'burpee', nivel:'int',
+    equipamento:'Nenhum', duracao:'5 séries de 10–15 rep.', musculos:'Corpo todo, sistema cardiovascular',
+    resumo:'O exercício "queridinho" (e temido) do funcional — combina força e cardio em um único movimento.',
+    passos:[
+      'Comece em pé, pés na largura do quadril.',
+      'Agache e apoie as mãos no chão à frente dos pés.',
+      'Jogue as pernas para trás, chegando em posição de prancha alta.',
+      'Opcional: execute uma flexão de braço no chão.',
+      'Puxe as pernas de volta para perto das mãos, retornando à posição agachada.',
+      'Salte para cima estendendo o corpo totalmente, com os braços acima da cabeça.'
+    ],
+    dicas:['Aterrisse o salto final com os joelhos levemente flexionados.','Remova o salto ou a flexão para reduzir a intensidade quando estiver começando.'],
+    erros:['Arquear a lombar ao jogar as pernas para trás.','Perder a forma da prancha na fase intermediária.']
+  },
+  {
+    id:'cf-kettlebell', nome:'Kettlebell swing', pic:'kettlebell', nivel:'int',
+    equipamento:'Kettlebell', duracao:'5 séries de 15–20 rep.', musculos:'Glúteos, posterior de coxa, lombar, core',
+    resumo:'Movimento de potência baseado no quadril, não nos braços — pilar do treinamento funcional.',
+    passos:[
+      'Fique em pé com os pés um pouco mais largos que os ombros, kettlebell no chão à frente.',
+      'Dobre o quadril para trás (não os joelhos) para segurar o kettlebell com as duas mãos.',
+      'Puxe o peso entre as pernas em um movimento de balanço.',
+      'Estenda o quadril com força (como um "soco de quadril à frente") para impulsionar o peso até a altura do peito.',
+      'Deixe o peso descer novamente pela gravidade, absorvendo com o quadril, não com a lombar.',
+      'Mantenha os braços relaxados — eles apenas guiam o peso, a força vem do quadril.'
+    ],
+    dicas:['Pense em "estalar o quadril" no topo, como fechar uma porta com o quadril.','Comece com peso leve até dominar o padrão de movimento do quadril.'],
+    erros:['Agachar em vez de dobrar o quadril (vira um "agachamento com peso" em vez de swing).','Usar os braços para "levantar" o peso, sobrecarregando o ombro.']
+  },
+  {
+    id:'cf-boxjump', nome:'Salto na caixa (box jump)', pic:'boxjump', nivel:'avc',
+    equipamento:'Caixote/plataforma', duracao:'4 séries de 8–10 rep.', musculos:'Quadríceps, glúteos, panturrilha, potência',
+    resumo:'Desenvolve potência explosiva de membros inferiores.',
+    passos:[
+      'Posicione-se em pé de frente para a caixa, pés na largura dos ombros.',
+      'Agache levemente e balance os braços para trás para gerar impulso.',
+      'Salte com força projetando os braços à frente, levando os joelhos em direção ao peito.',
+      'Aterrisse em cima da caixa com os dois pés ao mesmo tempo, joelhos flexionados para amortecer.',
+      'Fique em pé completamente sobre a caixa antes de descer com cuidado (não pule para trás).'
+    ],
+    dicas:['Escolha uma altura de caixa que permita aterrissar com segurança, não a mais alta possível.','Desça sempre andando, nunca saltando para trás.'],
+    erros:['Escolher uma caixa alta demais e aterrissar com o corpo dobrado para frente, sem controle.','Pular de volta ao chão em vez de descer andando.']
+  },
+  {
+    id:'cf-wallball', nome:'Wall ball', pic:'wallball', nivel:'int',
+    equipamento:'Medicine ball, parede', duracao:'5 séries de 12–15 rep.', musculos:'Pernas, ombros, core',
+    resumo:'Combina um agachamento completo com um arremesso, treinando potência de corpo inteiro.',
+    passos:[
+      'Segure a bola de medicine ball próxima ao peito, em pé de frente para a parede.',
+      'Agache completamente, mantendo a bola junto ao corpo.',
+      'Ao subir do agachamento, use o impulso das pernas para arremessar a bola contra um alvo na parede.',
+      'Receba a bola na descida, absorvendo o impacto com os braços.',
+      'Encaixe o recebimento direto na descida do próximo agachamento, em um movimento fluido.'
+    ],
+    dicas:['A potência vem das pernas, os braços apenas direcionam o arremesso.','Escolha um peso de bola que permita manter a técnica por toda a série.'],
+    erros:['Arremessar só com os braços, sem usar o impulso das pernas.','Perder a profundidade do agachamento à medida que cansa.']
+  },
+  {
+    id:'cf-thruster', nome:'Thruster (agachamento + desenvolvimento)', pic:'squat', nivel:'avc',
+    equipamento:'Barra ou halteres', duracao:'4 séries de 8–10 rep.', musculos:'Pernas, ombros, core, corpo todo',
+    resumo:'Um dos movimentos mais completos e exigentes do treinamento funcional.',
+    passos:[
+      'Segure a barra (ou halteres) na altura dos ombros, cotovelos apontando à frente.',
+      'Execute um agachamento completo, mantendo o peso apoiado nos ombros.',
+      'Ao subir do agachamento, use o impulso das pernas para empurrar o peso acima da cabeça.',
+      'Estenda completamente os braços no topo, sem hiperestender a lombar.',
+      'Traga o peso de volta aos ombros de forma controlada antes do próximo agachamento.'
+    ],
+    dicas:['Deixe o impulso das pernas fazer o trabalho pesado na subida do peso.','Domine o agachamento e o desenvolvimento separadamente antes de combiná-los.'],
+    erros:['Empurrar o peso só com o braço, sem usar o impulso da perna.','Perder a postura da coluna na fase final do movimento.']
+  },
+  {
+    id:'cf-remada-invertida', nome:'Remada invertida (TRX/barra baixa)', pic:'pullup', nivel:'int',
+    equipamento:'Barra baixa ou TRX', duracao:'4 séries de 10–12 rep.', musculos:'Costas, bíceps, core',
+    resumo:'Excelente alternativa de puxada para quem ainda não tem força para a barra fixa completa.',
+    passos:[
+      'Posicione uma barra na altura do quadril (em um rack) ou use as alças do TRX.',
+      'Deite-se sob a barra, segurando-a com as mãos, corpo em linha reta dos calcanhares à cabeça.',
+      'Contraia o abdômen e o glúteo para manter o corpo rígido, sem deixar o quadril cair.',
+      'Puxe o peito em direção à barra, cotovelos próximos ao corpo.',
+      'Desça controladamente até a extensão total dos braços.'
+    ],
+    dicas:['Quanto mais horizontal o corpo (pés mais à frente), mais difícil o exercício.','Comece mais vertical e vá progressivamente deitando mais o corpo.'],
+    erros:['Deixar o quadril cair, perdendo o alinhamento do corpo.','Puxar só com o braço, sem levar o peito à barra.']
+  },
+  {
+    id:'cf-rope-slam', nome:'Battle rope (slam)', pic:'kettlebell', nivel:'int',
+    equipamento:'Corda naval (battle rope)', duracao:'6 séries de 20–30s', musculos:'Ombros, core, braços, condicionamento',
+    resumo:'Estímulo de alta intensidade para condicionamento e potência de membros superiores.',
+    passos:[
+      'Segure uma extremidade da corda em cada mão, em pé, joelhos levemente flexionados.',
+      'Mantenha o core contraído e a coluna neutra durante todo o exercício.',
+      'Eleve e abaixe os braços alternadamente (ou juntos) com força, gerando ondas na corda.',
+      'Use o corpo inteiro (leve flexão de joelho a cada batida) para gerar mais potência, não só o braço.',
+      'Mantenha um ritmo constante e intenso pelo tempo determinado.'
+    ],
+    dicas:['Ondas alternadas são mais fáceis para iniciantes; ondas simultâneas exigem mais do core.','Mantenha os punhos firmes, sem deixá-los "quebrar" a cada batida.'],
+    erros:['Trabalhar só com o braço, sem envolver pernas e core.','Arredondar a lombar por cansaço ao longo da série.']
+  },
+  {
+    id:'cf-amrap-combo', nome:'Circuito AMRAP (combo funcional)', pic:'burpee', nivel:'avc',
+    equipamento:'Variado (peso corporal)', duracao:'10–15 min contínuos', musculos:'Corpo todo',
+    resumo:'"As Many Rounds As Possible" — complete o máximo de voltas do circuito no tempo determinado.',
+    passos:[
+      'Monte um circuito simples, por exemplo: 10 agachamentos, 10 flexões, 10 burpees.',
+      'Ao sinal, execute os exercícios na ordem, sem pausas planejadas entre eles.',
+      'Ao terminar a última repetição da sequência, comece imediatamente a próxima volta.',
+      'Anote quantas voltas completas você conseguiu no tempo total.',
+      'Priorize sempre a técnica correta — quando a forma cair muito, é hora de reduzir o ritmo, não abandonar a postura.'
+    ],
+    dicas:['Escolha exercícios que você já domina individualmente antes de combiná-los em um AMRAP.','Use esse formato no máximo 1–2 vezes por semana para não sobrecarregar a recuperação.'],
+    erros:['Sacrificar a técnica só para completar mais voltas.','Escolher exercícios técnicos demais para fazer sob fadiga.']
   }
-}
+];
 
-function renderTable() {
-  const area = document.getElementById('resultsArea');
-  const sorted = [...currentData].sort((a, b) => (a[sortKey] - b[sortKey]) * sortDir);
+const ALONGAMENTO = [
+  {
+    id:'al-quadriceps', nome:'Alongamento de quadríceps em pé', pic:'stretchstand', nivel:'ini',
+    equipamento:'Nenhum', duracao:'2–3x de 25–30s por perna', musculos:'Quadríceps, flexor do quadril',
+    resumo:'Alívio essencial após treinos de perna ou corrida.',
+    passos:[
+      'Fique em pé, apoiando-se em uma parede ou cadeira se precisar de equilíbrio.',
+      'Flexione um joelho, levando o calcanhar em direção ao glúteo.',
+      'Segure o tornozelo (não o pé) com a mão do mesmo lado.',
+      'Mantenha os joelhos próximos um do outro e o quadril levemente projetado à frente.',
+      'Sustente a posição sentindo o alongamento na frente da coxa, sem dor.'
+    ],
+    dicas:['Mantenha a postura ereta — inclinar o tronco para frente reduz o alongamento.','Respire de forma calma durante todo o tempo do alongamento.'],
+    erros:['Puxar o pé com força excessiva, gerando dor no joelho.','Deixar o joelho se afastar do corpo.']
+  },
+  {
+    id:'al-posterior', nome:'Alongamento de posterior de coxa (sentado)', pic:'stretchseated', nivel:'ini',
+    equipamento:'Nenhum', duracao:'2–3x de 25–30s por perna', musculos:'Posterior de coxa (isquiotibiais)',
+    resumo:'Ajuda a manter a mobilidade do quadril e reduzir tensão na lombar.',
+    passos:[
+      'Sente-se no chão com uma perna estendida à frente e a outra dobrada, planta do pé encostada na coxa interna.',
+      'Mantenha a coluna o mais reta possível (evite arredondar as costas).',
+      'Incline o tronco à frente a partir do quadril, em direção ao pé da perna estendida.',
+      'Pare no ponto em que sentir o alongamento atrás da coxa, sem dor.',
+      'Sustente a posição, respirando de forma tranquila.'
+    ],
+    dicas:['É melhor manter as costas retas e ir menos longe do que curvar a coluna para "alcançar o pé".','Flexione levemente o joelho se sentir tensão excessiva atrás dele.'],
+    erros:['Arredondar a coluna para tentar tocar o pé.','Fazer movimentos bruscos de vai-e-vem (balístico) em vez de manter a posição.']
+  },
+  {
+    id:'al-ombro', nome:'Alongamento de ombro (cruzado)', pic:'stretchside', nivel:'ini',
+    equipamento:'Nenhum', duracao:'2x de 20–25s por lado', musculos:'Deltóide posterior, trapézio',
+    resumo:'Alivia tensão de ombro após treinos de puxada ou empurrada, e após longos períodos sentado.',
+    passos:[
+      'Em pé ou sentado, leve um braço estendido na frente do corpo, na altura do peito.',
+      'Com a mão oposta, segure o cotovelo (ou antebraço) e puxe suavemente em direção ao peito.',
+      'Mantenha o ombro do braço alongado relaxado, longe da orelha.',
+      'Sustente sentindo o alongamento na parte de trás do ombro.',
+      'Troque de lado após o tempo determinado.'
+    ],
+    dicas:['Gire levemente o tronco para o lado oposto para intensificar levemente o alongamento.','Evite tracionar o cotovelo com força excessiva.'],
+    erros:['Elevar o ombro em direção à orelha durante o alongamento.','Puxar bruscamente em vez de aplicar pressão gradual.']
+  },
+  {
+    id:'al-gato-camelo', nome:'Gato-camelo (mobilidade de coluna)', pic:'stretchfloor', nivel:'ini',
+    equipamento:'Colchonete', duracao:'2–3x de 8–10 repetições', musculos:'Coluna torácica e lombar, core',
+    resumo:'Movimento de mobilidade (não isométrico) excelente para "descomprimir" a coluna.',
+    passos:[
+      'Fique em posição de quatro apoios, mãos abaixo dos ombros e joelhos abaixo do quadril.',
+      'Inspire enquanto arqueia a coluna para baixo, levando o umbigo em direção ao chão e o olhar para cima (posição "vaca").',
+      'Expire enquanto arredonda a coluna para cima, levando o queixo ao peito (posição "gato").',
+      'Realize o movimento de forma lenta e conectada com a respiração.',
+      'Repita alternando as duas posições pelo número de repetições determinado.'
+    ],
+    dicas:['Sincronize sempre o movimento com a respiração — isso é o que torna o exercício eficaz.','Mantenha os braços estendidos, sem travar os cotovelos.'],
+    erros:['Fazer o movimento rápido demais, perdendo a conexão com a respiração.','Mover apenas o pescoço, sem envolver toda a coluna.']
+  },
+  {
+    id:'al-flexor-quadril', nome:'Alongamento de flexor de quadril (afundo)', pic:'lunge', nivel:'int',
+    equipamento:'Nenhum / colchonete', duracao:'2x de 25–30s por lado', musculos:'Flexor de quadril (psoas, iliopsoas)',
+    resumo:'Fundamental para quem passa muitas horas sentado — combate o encurtamento do quadril.',
+    passos:[
+      'Ajoelhe-se com um joelho no chão e o outro pé à frente, formando um afundo.',
+      'Mantenha o tronco ereto e contraia levemente o glúteo da perna de trás.',
+      'Incline o quadril para frente (sem inclinar o tronco), sentindo o alongamento na frente do quadril da perna de trás.',
+      'Mantenha o joelho da frente alinhado com o tornozelo.',
+      'Sustente a posição respirando normalmente, depois troque de lado.'
+    ],
+    dicas:['Use um colchonete ou toalha dobrada sob o joelho de apoio para mais conforto.','Contrair o glúteo da perna de trás intensifica o alongamento de forma segura.'],
+    erros:['Inclinar o tronco à frente em vez do quadril, o que reduz o efeito no flexor.','Deixar o joelho da frente ultrapassar muito a ponta do pé, perdendo o foco no alongamento.']
+  },
+  {
+    id:'al-panturrilha', nome:'Alongamento de panturrilha na parede', pic:'stretchstand', nivel:'ini',
+    equipamento:'Parede', duracao:'2x de 25–30s por perna', musculos:'Panturrilha (gastrocnêmio e sóleo)',
+    resumo:'Essencial após corrida ou treinos com muito trabalho de salto.',
+    passos:[
+      'Fique de frente para a parede, apoiando as mãos nela na altura dos ombros.',
+      'Leve uma perna para trás, mantendo-a estendida e o calcanhar no chão.',
+      'Flexione o joelho da perna da frente, inclinando o corpo em direção à parede.',
+      'Mantenha o pé de trás apontando reto para frente, não para fora.',
+      'Sustente sentindo o alongamento na panturrilha da perna de trás.'
+    ],
+    dicas:['Para alongar a parte mais baixa da panturrilha (sóleo), flexione levemente o joelho de trás também.','Mantenha o calcanhar de trás sempre no chão.'],
+    erros:['Levantar o calcanhar de trás, perdendo o alongamento.','Apontar o pé de trás para fora em vez de para frente.']
+  },
+  {
+    id:'al-borboleta', nome:'Borboleta (adutores)', pic:'stretchseated', nivel:'ini',
+    equipamento:'Colchonete', duracao:'2x de 30s', musculos:'Adutores (parte interna da coxa)',
+    resumo:'Melhora a mobilidade do quadril, útil para agachamentos mais profundos e conforto no dia a dia.',
+    passos:[
+      'Sente-se no chão com a coluna ereta, plantas dos pés encostadas uma na outra.',
+      'Deixe os joelhos caírem naturalmente em direção ao chão, sem forçar com as mãos no início.',
+      'Segure os pés ou tornozelos com as mãos.',
+      'Se quiser intensificar, incline levemente o tronco à frente a partir do quadril.',
+      'Sustente a posição respirando de forma tranquila, sem "saltitar" os joelhos.'
+    ],
+    dicas:['Quanto mais os pés ficarem próximos ao corpo, mais intenso o alongamento.','Use as mãos para pressionar levemente os joelhos apenas se não sentir dor articular.'],
+    erros:['Empurrar os joelhos com força bruscamente.','Arredondar totalmente a coluna ao inclinar o tronco.']
+  },
+  {
+    id:'al-pescoco', nome:'Alongamento de pescoço lateral', pic:'stretchneck', nivel:'ini',
+    equipamento:'Nenhum', duracao:'2x de 20s por lado', musculos:'Trapézio superior, esternocleidomastóideo',
+    resumo:'Alivia tensão acumulada de longos períodos em frente ao computador ou celular.',
+    passos:[
+      'Sente-se ou fique em pé com a coluna ereta.',
+      'Incline a cabeça para um lado, levando a orelha em direção ao ombro.',
+      'Apoie levemente a mão do mesmo lado sobre a cabeça, sem puxar com força.',
+      'Mantenha o ombro oposto relaxado e "para baixo", sem elevá-lo.',
+      'Sustente a posição sentindo o alongamento na lateral do pescoço, depois troque de lado.'
+    ],
+    dicas:['O peso da própria mão já é suficiente — não é preciso aplicar força extra.','Movimentos lentos e respiração calma potencializam o relaxamento muscular.'],
+    erros:['Puxar a cabeça com força excessiva.','Elevar o ombro oposto, reduzindo o efeito do alongamento.']
+  },
+  {
+    id:'al-triceps', nome:'Alongamento de tríceps overhead', pic:'stretchside', nivel:'ini',
+    equipamento:'Nenhum', duracao:'2x de 20–25s por lado', musculos:'Tríceps, grande dorsal',
+    resumo:'Bom complemento após treinos de empurrar (peito, ombro, tríceps).',
+    passos:[
+      'Em pé ou sentado, eleve um braço e flexione o cotovelo, levando a mão em direção às costas.',
+      'Com a mão oposta, segure o cotovelo elevado e puxe suavemente para trás e para o lado.',
+      'Mantenha a coluna ereta, sem inclinar o tronco para o lado.',
+      'Sustente sentindo o alongamento na parte de trás do braço.',
+      'Troque de lado após o tempo determinado.'
+    ],
+    dicas:['Mantenha o cotovelo apontando para cima, próximo à cabeça, não para o lado.','Evite prender a respiração durante o alongamento.'],
+    erros:['Inclinar o tronco lateralmente para "ajudar" o alongamento.','Puxar o cotovelo com força excessiva e brusca.']
+  },
+  {
+    id:'al-rotacao-tronco', nome:'Rotação de tronco deitado', pic:'stretchfloor', nivel:'ini',
+    equipamento:'Colchonete', duracao:'2x de 25–30s por lado', musculos:'Lombar, oblíquos, glúteo',
+    resumo:'Alonga a lombar e melhora a rotação de tronco, aliviando tensão após treinos de core.',
+    passos:[
+      'Deite-se de costas com os braços abertos em cruz, palmas para baixo.',
+      'Flexione os joelhos, mantendo os pés apoiados no chão.',
+      'Deixe os dois joelhos caírem juntos para um lado, mantendo os ombros no chão.',
+      'Vire levemente a cabeça para o lado oposto ao dos joelhos, se for confortável.',
+      'Sustente sentindo o alongamento na lombar e lateral do corpo, depois troque de lado.'
+    ],
+    dicas:['Mantenha os dois ombros pressionados contra o chão durante todo o movimento.','Coloque uma almofada entre os joelhos para mais conforto, se necessário.'],
+    erros:['Deixar o ombro oposto levantar do chão, perdendo parte do alongamento.','Forçar os joelhos até o chão quando a mobilidade ainda não permite.']
+  }
+];
 
-  const cols = [
-    { key: 'score', label: 'Pontuação' },
-    { key: 'matches', label: 'Partidas' },
-    { key: 'wins', label: 'Vitórias' },
-    { key: 'winRate', label: 'Tx. vitória' },
-    { key: 'top10', label: 'Top 10' },
-    { key: 'avgPlacement', label: 'Coloc. média' },
-    { key: 'avgKills', label: 'Abates/partida' },
-    { key: 'avgDamage', label: 'Dano/partida' },
-  ];
+/* Grupos musculares (wger -> rótulo em PT + filtros exibidos) */
+const MUSCLE_LABELS_PT = {
+  'Abs':'Abdômen','Arms':'Braços','Back':'Costas','Calves':'Panturrilhas',
+  'Chest':'Peito','Legs':'Pernas','Shoulders':'Ombros','Cardio':'Cardio',
+  'Yoga, Pilates & Stretching':'Alongamento'
+};
+const MUSCLE_NAME_PT = {
+  'Chest':'Peito','Pectoralis major':'Peitoral maior','Back':'Costas',
+  'Latissimus dorsi':'Grande dorsal','Anterior deltoid':'Deltóide anterior',
+  'Deltoid':'Deltóide','Shoulders':'Ombros','Trapezius':'Trapézio',
+  'Biceps brachii':'Bíceps','Triceps brachii':'Tríceps',
+  'Rectus abdominis':'Reto abdominal','Abs':'Abdômen',
+  'Obliquus externus abdominis':'Oblíquos','Quadriceps femoris':'Quadríceps',
+  'Legs':'Pernas','Biceps femoris':'Posterior de coxa','Hamstrings':'Posterior de coxa',
+  'Gluteus maximus':'Glúteos','Gastrocnemius':'Panturrilha','Soleus':'Sóleo',
+  'Calves':'Panturrilhas','Brachialis':'Braquial','Serratus anterior':'Serrátil anterior',
+  'Arms':'Braços','Forearms':'Antebraço'
+};
+const EQUIP_LABELS_PT = {
+  'Barbell':'Barra','Dumbbell':'Halteres','Gym mat':'Colchonete','Bench':'Banco',
+  'Incline bench':'Banco inclinado','Pull-up bar':'Barra fixa','Cable':'Cabo/Polia',
+  'Machine':'Máquina','Kettlebell':'Kettlebell','Resistance band':'Elástico',
+  'SZ-Bar':'Barra W','none (bodyweight exercise)':'Peso do corpo','Swiss Ball':'Bola suíça'
+};
 
-  let html = '<table><thead><tr><th></th><th class="' + (sortKey==='name'?'sorted':'') + '" data-key="name">Jogador</th>';
-  cols.forEach(c => {
-    html += '<th class="' + (sortKey === c.key ? 'sorted' : '') + '" data-key="' + c.key + '">' + c.label + '</th>';
-  });
-  html += '</tr></thead><tbody>';
+const MUSCULACAO = [
+  { id:'mu-supino-reto', nome:'Supino reto com barra', pic:'dumbbell', nivel:'int', equipamento:'Barra e banco', duracao:'4 séries de 8–12 rep.', musculos:'Peito, tríceps, ombro anterior',
+    resumo:'O principal exercício de força e volume para o peitoral.',
+    passos:['Deite no banco com os pés firmes no chão e a lombar em ligeira curvatura natural.','Segure a barra um pouco mais larga que a largura dos ombros.','Retire a barra do suporte e posicione-a sobre o peito, braços estendidos.','Desça a barra controladamente até tocar levemente o meio do peito.','Empurre a barra de volta à posição inicial, sem travar bruscamente o cotovelo no topo.'],
+    dicas:['Mantenha as escápulas retraídas e "presas" no banco durante todo o movimento.','Não deixe o quadril subir do banco para gerar impulso.'],
+    erros:['Arquear excessivamente a lombar (ponte lombar exagerada).','Descer a barra muito rápido, perdendo o controle.'] },
+  { id:'mu-supino-inclinado', nome:'Supino inclinado com halteres', pic:'dumbbell', nivel:'int', equipamento:'Halteres e banco inclinado', duracao:'3–4 séries de 10–12 rep.', musculos:'Peito superior, ombro anterior',
+    resumo:'Foca na porção superior (clavicular) do peitoral.',
+    passos:['Ajuste o banco a 30–45° de inclinação.','Sente-se com um halter em cada mão apoiado nas coxas, depois deite-se levando os halteres à altura do peito.','Empurre os halteres para cima até quase se tocarem, sem bater um no outro.','Desça controladamente até sentir o alongamento no peito, cotovelos levemente abaixo da linha do ombro.','Repita mantendo o ritmo constante em toda a série.'],
+    dicas:['Inclinações acima de 45° deslocam o trabalho para o ombro — mantenha entre 30–45°.','Gire levemente os punhos para dentro no topo do movimento para ativar mais o peito.'],
+    erros:['Inclinar demais o banco, tirando o foco do peitoral.','Deixar os cotovelos "abrirem" totalmente a 90°, sobrecarregando o ombro.'] },
+  { id:'mu-crucifixo', nome:'Crucifixo com halteres', pic:'dumbbell', nivel:'ini', equipamento:'Halteres e banco', duracao:'3 séries de 12–15 rep.', musculos:'Peito (isolamento)',
+    resumo:'Exercício de isolamento que alonga e contrai o peitoral em toda a amplitude.',
+    passos:['Deite no banco com um halter em cada mão, braços estendidos acima do peito.','Flexione levemente os cotovelos e mantenha essa flexão fixa durante todo o movimento.','Abra os braços lateralmente em arco, descendo até sentir o alongamento no peito.','Traga os halteres de volta ao ponto inicial, "abraçando" um objeto imaginário.','Contraia o peito no topo, sem bater os halteres com força um no outro.'],
+    dicas:['O movimento é em arco, não em linha reta como no supino.','Use uma carga mais leve que no supino — este é um exercício de isolamento.'],
+    erros:['Transformar o crucifixo em um supino, flexionando e estendendo o cotovelo.','Descer demais os braços, sobrecarregando a articulação do ombro.'] },
+  { id:'mu-crossover', nome:'Crossover (cabo)', pic:'dumbbell', nivel:'int', equipamento:'Cabo/Polia', duracao:'3 séries de 12–15 rep.', musculos:'Peito (isolamento, porção interna)',
+    resumo:'Ótimo finalizador para o peitoral, com tensão constante do início ao fim.',
+    passos:['Posicione as polias altas e segure um puxador em cada mão.','Dê um passo à frente, tronco levemente inclinado, cotovelos com leve flexão fixa.','Puxe os cabos para baixo e para frente, cruzando-os levemente na altura do quadril.','Contraia o peito no ponto final do movimento.','Retorne controladamente até sentir o alongamento no peito.'],
+    dicas:['Mantenha o mesmo ângulo de cotovelo do início ao fim da série.','Varie a altura da polia (alta, média, baixa) para atingir diferentes fibras do peitoral.'],
+    erros:['Usar os ombros para "empurrar" o movimento em vez do peitoral.','Peso excessivo que impede a amplitude completa.'] },
+  { id:'mu-puxada-frente', nome:'Puxada frente (pulley)', pic:'pullup', nivel:'ini', equipamento:'Máquina/Cabo', duracao:'4 séries de 10–12 rep.', musculos:'Costas (dorsais), bíceps',
+    resumo:'Excelente alternativa à barra fixa para quem ainda está desenvolvendo força de puxada.',
+    passos:['Sente-se na máquina e ajuste o apoio dos joelhos.','Segure a barra um pouco mais larga que os ombros, palmas para frente.','Puxe a barra em direção à parte superior do peito, levando os cotovelos para baixo e para trás.','Contraia as costas no ponto final, sem inclinar o tronco para trás excessivamente.','Retorne controladamente até a extensão quase total dos braços.'],
+    dicas:['Imagine "levar os cotovelos aos bolsos" para ativar melhor o dorsal.','Evite usar impulso do corpo para puxar o peso.'],
+    erros:['Puxar a barra por trás da nuca (aumenta risco de lesão no ombro).','Balançar o tronco para gerar impulso.'] },
+  { id:'mu-remada-curvada', nome:'Remada curvada com barra', pic:'row', nivel:'int', equipamento:'Barra', duracao:'4 séries de 8–10 rep.', musculos:'Costas, bíceps, lombar',
+    resumo:'Um dos melhores construtores de espessura e força nas costas.',
+    passos:['Segure a barra com pegada pronada, um pouco mais larga que os ombros.','Incline o tronco para frente cerca de 45°, joelhos levemente flexionados, coluna neutra.','Puxe a barra em direção ao abdômen/parte baixa do peito, cotovelos próximos ao corpo.','Contraia as costas no topo do movimento.','Desça a barra controladamente até a extensão quase total dos braços.'],
+    dicas:['Mantenha a coluna neutra durante toda a série — nunca arredonde a lombar.','Olhe para um ponto fixo no chão à frente para manter o pescoço alinhado.'],
+    erros:['Arredondar a lombar para levantar mais peso.','Usar impulso do corpo (balanço) em vez de força das costas.'] },
+  { id:'mu-remada-unilateral', nome:'Remada unilateral com halter', pic:'row', nivel:'ini', equipamento:'Halter e banco', duracao:'3–4 séries de 10–12 rep. por lado', musculos:'Costas (dorsal), bíceps',
+    resumo:'Permite trabalhar cada lado do corpo de forma independente, corrigindo assimetrias.',
+    passos:['Apoie um joelho e a mão do mesmo lado no banco, coluna neutra e paralela ao chão.','Segure o halter com a mão livre, braço estendido.','Puxe o halter em direção ao quadril, cotovelo próximo ao corpo.','Contraia as costas no topo, sem girar o tronco.','Desça controladamente até a extensão total do braço.'],
+    dicas:['Evite girar o tronco para "ajudar" a subir o peso.','Puxe com o cotovelo, não com a mão, para focar mais nas costas.'],
+    erros:['Girar o tronco durante a puxada.','Deixar as costas arredondarem por falta de apoio estável.'] },
+  { id:'mu-desenvolvimento', nome:'Desenvolvimento com halteres', pic:'squat', nivel:'int', equipamento:'Halteres', duracao:'3–4 séries de 8–12 rep.', musculos:'Ombros (deltóides), tríceps',
+    resumo:'Movimento fundamental para força e volume dos ombros.',
+    passos:['Sentado ou em pé, segure um halter em cada mão na altura dos ombros, palmas para frente.','Contraia o abdômen para estabilizar a coluna.','Empurre os halteres para cima até quase se encostarem no topo.','Desça controladamente até a altura inicial dos ombros.','Evite hiperestender a lombar ao empurrar o peso.'],
+    dicas:['Se sentir desconforto no ombro, tente a pegada neutra (palmas uma de frente pra outra).','Mantenha o core ativado para proteger a lombar, especialmente em pé.'],
+    erros:['Arquear excessivamente a lombar.','Descer os halteres além da linha dos ombros, sobrecarregando a articulação.'] },
+  { id:'mu-elevacao-lateral', nome:'Elevação lateral', pic:'dumbbell', nivel:'ini', equipamento:'Halteres', duracao:'3 séries de 12–15 rep.', musculos:'Ombro (deltóide medial)',
+    resumo:'Isolamento clássico para dar largura aos ombros.',
+    passos:['Em pé, segure um halter em cada mão ao lado do corpo, cotovelos levemente flexionados.','Eleve os braços lateralmente até a altura dos ombros.','No topo, os cotovelos devem estar levemente mais altos que os punhos.','Desça controladamente até a posição inicial, sem balançar o tronco.','Mantenha o movimento lento e controlado, evitando usar impulso.'],
+    dicas:['Peso leve com boa execução é mais eficaz aqui do que peso alto com balanço.','Incline levemente o tronco à frente para focar mais na porção medial do ombro.'],
+    erros:['Usar impulso do corpo (embalar o tronco) para levantar mais peso.','Elevar os braços acima da linha dos ombros, sobrecarregando a articulação.'] },
+  { id:'mu-rosca-direta', nome:'Rosca direta com barra', pic:'dumbbell', nivel:'ini', equipamento:'Barra ou barra W', duracao:'3–4 séries de 10–12 rep.', musculos:'Bíceps',
+    resumo:'Exercício clássico e mais eficiente para construção de bíceps.',
+    passos:['Em pé, segure a barra com pegada supinada (palmas para cima), mãos na largura dos ombros.','Mantenha os cotovelos fixos, próximos ao tronco, durante todo o movimento.','Flexione os cotovelos levando a barra até a altura do peito.','Contraia o bíceps no topo do movimento.','Desça controladamente até a extensão quase total do braço.'],
+    dicas:['Evite balançar o tronco para "ajudar" a subir o peso.','Controle principalmente a fase de descida (excêntrica).'],
+    erros:['Balançar o corpo para gerar impulso (cheat curl).','Mover os cotovelos para frente e para trás durante a rosca.'] },
+  { id:'mu-rosca-alternada', nome:'Rosca alternada com halteres', pic:'dumbbell', nivel:'ini', equipamento:'Halteres', duracao:'3 séries de 10–12 rep. por braço', musculos:'Bíceps, antebraço',
+    resumo:'Permite focar totalmente em um braço de cada vez, com boa amplitude de rotação do punho.',
+    passos:['Em pé, um halter em cada mão, braços estendidos ao lado do corpo.','Flexione um braço, girando o punho de forma que a palma fique voltada para cima no topo.','Contraia o bíceps no topo do movimento.','Desça controladamente enquanto o outro braço inicia a subida (alternando).','Mantenha o cotovelo fixo ao lado do corpo durante toda a execução.'],
+    dicas:['A rotação do punho (supinação) durante a subida ativa mais o bíceps.','Evite deixar o ombro "ajudar" elevando-se durante o movimento.'],
+    erros:['Balançar o tronco para completar a repetição.','Deixar o cotovelo se afastar do corpo.'] },
+  { id:'mu-triceps-testa', nome:'Tríceps testa com barra', pic:'dumbbell', nivel:'int', equipamento:'Barra W e banco', duracao:'3 séries de 10–12 rep.', musculos:'Tríceps',
+    resumo:'Excelente exercício de isolamento para a cabeça longa do tríceps.',
+    passos:['Deite no banco segurando a barra W com os braços estendidos acima do peito.','Mantenha os cotovelos fixos, apontando para o teto, sem abrir para os lados.','Flexione os cotovelos descendo a barra em direção à testa (ou logo acima).','Estenda os cotovelos de volta à posição inicial, sem travá-los com força.','Controle o peso em toda a amplitude, sem deixá-lo cair.'],
+    dicas:['Cotovelos "presos" no lugar do início ao fim — só o antebraço se move.','Use uma pegada mais fechada que a largura dos ombros.'],
+    erros:['Abrir os cotovelos para os lados durante a descida.','Descer a barra rápido demais, perdendo o controle.'] },
+  { id:'mu-triceps-corda', nome:'Tríceps na polia (corda)', pic:'dumbbell', nivel:'ini', equipamento:'Cabo/Polia', duracao:'3 séries de 12–15 rep.', musculos:'Tríceps',
+    resumo:'Movimento simples e muito eficaz para finalizar o treino de tríceps.',
+    passos:['Segure a corda na polia alta, cotovelos fixos ao lado do corpo.','Mantenha o tronco levemente inclinado à frente, core ativado.','Estenda os cotovelos empurrando a corda para baixo, separando as pontas no final.','Contraia o tríceps no ponto mais baixo do movimento.','Retorne controladamente até a flexão inicial do cotovelo.'],
+    dicas:['Não deixe os cotovelos se afastarem do corpo durante o movimento.','Separe as pontas da corda apenas no final, para uma contração extra.'],
+    erros:['Usar o ombro para empurrar o peso, tirando os cotovelos do lugar.','Inclinar demais o tronco para gerar impulso.'] },
+  { id:'mu-agachamento-livre', nome:'Agachamento livre com barra', pic:'squat', nivel:'avc', equipamento:'Barra e rack', duracao:'4 séries de 6–10 rep.', musculos:'Quadríceps, glúteos, posterior de coxa',
+    resumo:'O rei dos exercícios de perna — constrói força de corpo inteiro.',
+    passos:['Posicione a barra sobre os trapézios (não no pescoço), pegada firme.','Retire a barra do rack e dê um passo para trás, pés na largura dos ombros.','Inicie o movimento levando o quadril para trás, joelhos acompanhando a direção dos pés.','Desça até a coxa ficar paralela ao chão ou abaixo, mantendo o peito erguido.','Empurre o chão com força para subir, estendendo quadril e joelho ao mesmo tempo.'],
+    dicas:['Mantenha o peso distribuído em todo o pé, principalmente no calcanhar e meio do pé.','Respire fundo e "trave" o core (manobra de Valsalva) antes de descer, especialmente com cargas altas.'],
+    erros:['Deixar os joelhos colapsarem para dentro.','Arredondar a lombar na fase mais baixa do movimento.'] },
+  { id:'mu-leg-press', nome:'Leg press 45°', pic:'squat', nivel:'ini', equipamento:'Máquina leg press', duracao:'4 séries de 10–15 rep.', musculos:'Quadríceps, glúteos',
+    resumo:'Boa alternativa ao agachamento livre, com menor exigência de equilíbrio e estabilização.',
+    passos:['Sente-se na máquina com as costas e a cabeça bem apoiadas no encosto.','Posicione os pés na plataforma na largura dos ombros, um pouco abaixo do centro.','Destrave a máquina e desça controladamente, flexionando os joelhos até cerca de 90°.','Empurre a plataforma de volta, sem travar totalmente os joelhos no topo.','Mantenha a lombar sempre apoiada no encosto, sem descolar.'],
+    dicas:['Evite descer a ponto de a lombar descolar do encosto.','Ajuste a posição dos pés para focar mais em glúteo (pés mais altos) ou quadríceps (pés mais baixos).'],
+    erros:['Descer além do ponto em que a lombar se descola do banco.','Travar os joelhos com força no topo do movimento.'] },
+  { id:'mu-cadeira-extensora', nome:'Cadeira extensora', pic:'squat', nivel:'ini', equipamento:'Máquina', duracao:'3 séries de 12–15 rep.', musculos:'Quadríceps (isolamento)',
+    resumo:'Isolamento puro do quadríceps, útil para finalizar o treino de perna.',
+    passos:['Sente-se na máquina com as costas apoiadas e os joelhos alinhados com o eixo do equipamento.','Posicione o apoio dos tornozelos logo acima do pé.','Estenda as pernas até a extensão quase total do joelho.','Contraia o quadríceps no topo do movimento por 1 segundo.','Desça controladamente até a posição inicial.'],
+    dicas:['Evite usar impulso do tronco para ajudar o movimento.','Controle principalmente a descida — é onde ocorre boa parte do estímulo.'],
+    erros:['Travar o joelho com força total no topo, gerando estresse articular.','Usar carga excessiva que impede o controle do movimento.'] },
+  { id:'mu-mesa-flexora', nome:'Mesa flexora', pic:'squat', nivel:'ini', equipamento:'Máquina', duracao:'3 séries de 12–15 rep.', musculos:'Posterior de coxa (isquiotibiais)',
+    resumo:'Isolamento do posterior de coxa, essencial para equilíbrio muscular com o quadríceps.',
+    passos:['Deite-se de bruços na máquina, joelhos alinhados com o eixo do equipamento.','Posicione o apoio logo acima dos calcanhares.','Flexione os joelhos trazendo o apoio em direção ao glúteo.','Contraia o posterior de coxa no topo do movimento.','Desça controladamente até a extensão quase total da perna.'],
+    dicas:['Evite elevar o quadril da máquina durante o movimento.','Movimento lento e controlado gera mais estímulo que velocidade.'],
+    erros:['Levantar o quadril do banco para completar a repetição.','Deixar a carga "cair" na fase de descida.'] },
+  { id:'mu-stiff', nome:'Levantamento terra romeno (stiff)', pic:'squat', nivel:'int', equipamento:'Barra ou halteres', duracao:'3–4 séries de 8–10 rep.', musculos:'Posterior de coxa, glúteos, lombar',
+    resumo:'Excelente para desenvolver a cadeia posterior e melhorar a flexibilidade de quadril.',
+    passos:['Em pé, segure a barra à frente das coxas, pegada na largura dos ombros.','Mantenha os joelhos levemente flexionados (quase estendidos) durante todo o movimento.','Empurre o quadril para trás, descendo a barra rente às pernas, mantendo a coluna neutra.','Desça até sentir um bom alongamento no posterior de coxa (geralmente até o meio da canela).','Empurre o quadril à frente para retornar à posição em pé, contraindo o glúteo no topo.'],
+    dicas:['O movimento é de quadril (dobradiça), não um agachamento — os joelhos quase não se movem.','Mantenha a barra sempre próxima ao corpo durante toda a execução.'],
+    erros:['Arredondar a lombar ao descer.','Flexionar demais os joelhos, transformando o movimento em um agachamento.'] },
+  { id:'mu-cadeira-abdutora', nome:'Cadeira abdutora', pic:'squat', nivel:'ini', equipamento:'Máquina', duracao:'3 séries de 15–20 rep.', musculos:'Glúteo médio, abdutores',
+    resumo:'Fortalece a lateral do quadril, importante para estabilidade em agachamentos e corrida.',
+    passos:['Sente-se na máquina com as costas apoiadas e as pernas na posição interna dos apoios.','Empurre as pernas para fora contra a resistência, afastando os joelhos.','Contraia o glúteo médio no ponto de maior abertura.','Retorne controladamente até a posição inicial, sem deixar o peso "bater" de volta.','Mantenha o tronco estável durante todo o movimento.'],
+    dicas:['Movimento lento e controlado é mais importante que o peso utilizado aqui.','Incline levemente o tronco à frente para aumentar o foco no glúteo médio.'],
+    erros:['Usar impulso do tronco para empurrar mais peso.','Deixar o peso "bater" rapidamente na volta, perdendo a tensão muscular.'] },
+  { id:'mu-panturrilha-pe', nome:'Elevação de panturrilha em pé', pic:'squat', nivel:'ini', equipamento:'Máquina ou halteres', duracao:'4 séries de 15–20 rep.', musculos:'Panturrilha (gastrocnêmio)',
+    resumo:'Exercício fundamental para o desenvolvimento da panturrilha.',
+    passos:['Posicione a parte da frente dos pés em um step ou na plataforma da máquina, calcanhares livres.','Desça os calcanhares o máximo possível, sentindo o alongamento na panturrilha.','Suba na ponta dos pés o mais alto possível, contraindo a panturrilha.','Segure 1 segundo no topo antes de descer novamente.','Repita em ritmo controlado, sem usar impulso.'],
+    dicas:['Amplitude completa (descer bem embaixo, subir bem em cima) é mais importante que carga alta.','Varie a posição dos pés (para dentro/fora) para atingir diferentes porções do músculo.'],
+    erros:['Usar impulso (saltitar) em vez de contrair a panturrilha.','Reduzir a amplitude do movimento por usar peso excessivo.'] },
+  { id:'mu-abdominal-supra', nome:'Abdominal supra (crunch)', pic:'plank', nivel:'ini', equipamento:'Colchonete', duracao:'3 séries de 15–20 rep.', musculos:'Reto abdominal',
+    resumo:'Exercício básico de isolamento para a porção superior do abdômen.',
+    passos:['Deite-se com os joelhos flexionados e os pés apoiados no chão.','Coloque as mãos levemente atrás da cabeça ou cruzadas no peito, sem puxar o pescoço.','Contraia o abdômen elevando a cabeça e os ombros do chão.','Suba até sentir a contração máxima, sem levantar toda a lombar do chão.','Desça controladamente até quase tocar o chão novamente.'],
+    dicas:['O movimento é curto — não é para "sentar" completamente.','Concentre-se em contrair o abdômen, não em puxar o pescoço com as mãos.'],
+    erros:['Puxar o pescoço com as mãos, forçando a cervical.','Usar embalo em vez de contração muscular controlada.'] },
+  { id:'mu-abdominal-infra', nome:'Elevação de quadril (infra-abdominal)', pic:'plank', nivel:'int', equipamento:'Colchonete', duracao:'3 séries de 12–15 rep.', musculos:'Reto abdominal inferior',
+    resumo:'Foca na porção inferior do abdômen, área difícil de isolar em crunches tradicionais.',
+    passos:['Deite-se de costas com as pernas estendidas para cima, formando 90° com o tronco.','Contraia o abdômen antes de iniciar o movimento.','Eleve o quadril do chão, levando os pés em direção ao teto.','Desça controladamente sem deixar a lombar arquear ou os pés baterem no chão.','Repita mantendo o abdômen contraído durante toda a série.'],
+    dicas:['O movimento é pequeno — eleva-se o quadril, não as pernas inteiras.','Evite usar embalo das pernas para gerar o movimento.'],
+    erros:['Usar impulso das pernas em vez de força abdominal.','Deixar a lombar arquear durante a descida.'] },
+];
 
-  sorted.forEach((s, i) => {
-    html += '<tr>';
-    html += '<td class="rank">' + String(i + 1).padStart(2, '0') + '</td>';
-    html += '<td class="name-cell">' + s.name + '</td>';
-    html += '<td>' + s.score.toFixed(1) + '</td>';
-    html += '<td>' + s.matches + '</td>';
-    html += '<td>' + s.wins + '</td>';
-    html += '<td>' + (s.winRate * 100).toFixed(1) + '%</td>';
-    html += '<td>' + s.top10 + '</td>';
-    html += '<td>' + s.avgPlacement.toFixed(1) + '</td>';
-    html += '<td>' + s.avgKills.toFixed(2) + '</td>';
-    html += '<td>' + s.avgDamage.toFixed(0) + '</td>';
-    html += '</tr>';
-  });
-  html += '</tbody></table>';
+/* grupo muscular explícito, usado nos filtros da aba Musculação */
+const MU_GRUPOS = {
+  'mu-supino-reto':'Peito','mu-supino-inclinado':'Peito','mu-crucifixo':'Peito','mu-crossover':'Peito',
+  'mu-puxada-frente':'Costas','mu-remada-curvada':'Costas','mu-remada-unilateral':'Costas',
+  'mu-desenvolvimento':'Ombros','mu-elevacao-lateral':'Ombros',
+  'mu-rosca-direta':'Bíceps','mu-rosca-alternada':'Bíceps',
+  'mu-triceps-testa':'Tríceps','mu-triceps-corda':'Tríceps',
+  'mu-agachamento-livre':'Pernas','mu-leg-press':'Pernas','mu-cadeira-extensora':'Pernas','mu-stiff':'Pernas','mu-mesa-flexora':'Pernas',
+  'mu-cadeira-abdutora':'Glúteos','mu-panturrilha-pe':'Panturrilha',
+  'mu-abdominal-supra':'Abdômen','mu-abdominal-infra':'Abdômen',
+};
+MUSCULACAO.forEach(m=>{ m.categoria = MU_GRUPOS[m.id] || m.musculos.split(',')[0].trim(); });
+const MU_GRUPO_ORDEM = ['Peito','Costas','Ombros','Bíceps','Tríceps','Pernas','Glúteos','Panturrilha','Abdômen'];
 
-  area.innerHTML = html;
-
-  area.querySelectorAll('th[data-key]').forEach(th => {
-    th.addEventListener('click', () => {
-      const key = th.dataset.key;
-      if (key === 'name') return;
-      if (sortKey === key) sortDir *= -1; else { sortKey = key; sortDir = -1; }
-      renderTable();
-    });
-  });
-}
-
-document.getElementById('startBtn').addEventListener('click', runReport);
-document.getElementById('players').addEventListener('keydown', e => {
-  if (e.key === 'Enter') runReport();
-});
 </script>
+<script>
+/* ============================================================
+   FORJA — app.js
+   ============================================================ */
 
+const ICONS = {
+  dumbbell:'<path d="M6 8v8M18 8v8M2 10v4M22 10v4M6 12h12"/>',
+  heart:'<path d="M12 20s-7-4.4-9.5-9C.8 7.8 2.4 4 6 4c2 0 3.5 1.1 4 2.4C10.5 5.1 12 4 14 4c3.6 0 5.2 3.8 3.5 7-2.5 4.6-9.5 9-9.5 9z"/>',
+  body:'<path d="M12 3.5a2 2 0 100 4 2 2 0 000-4z"/><path d="M12 8v6M8 21l2.5-7M16 21l-2.5-7M8 12l-3 2M16 12l3 2"/>',
+  bolt:'<path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/>',
+  stretch:'<path d="M12 3.5a1.7 1.7 0 100 3.4 1.7 1.7 0 000-3.4z"/><path d="M12 7v5l4 3M12 12l-5 2M12 12v9"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>',
+};
+function icon(name, cls){ return `<svg class="${cls||''}" viewBox="0 0 24 24">${ICONS[name]}</svg>`; }
+
+function cap(a,b,w,cls){ // membro em forma de cápsula (retângulo com pontas redondas)
+  const dx=b[0]-a[0], dy=b[1]-a[1];
+  const len=Math.sqrt(dx*dx+dy*dy)||1;
+  const nx=-dy/len*w/2, ny=dx/len*w/2;
+  const p1=[a[0]+nx,a[1]+ny], p2=[b[0]+nx,b[1]+ny], p3=[b[0]-nx,b[1]-ny], p4=[a[0]-nx,a[1]-ny];
+  const c = cls||'';
+  return `<path class="${c}" d="M${p1} L${p2} L${p3} L${p4} Z"/><circle class="${c}" cx="${a[0]}" cy="${a[1]}" r="${w/2}"/><circle class="${c}" cx="${b[0]}" cy="${b[1]}" r="${w/2}"/>`;
+}
+
+/* ---------------- icones de equipamento (flat, coloridos) ---------------- */
+function bodyBadgeWrap(inner){
+  return `<svg class="pictogram equipicon" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="46" class="pic-badge"/>
+    <circle cx="50" cy="50" r="44" class="pic-ring"/>
+    <g>${inner}</g>
+  </svg>`;
+}
+
+const EQUIP_ICONS = {
+  barbell:()=>`
+    <rect x="16" y="46" width="68" height="8" rx="4" class="eq-main"/>
+    <rect x="10" y="32" width="12" height="36" rx="4" class="eq-accent"/>
+    <rect x="78" y="32" width="12" height="36" rx="4" class="eq-accent"/>
+    <rect x="20" y="40" width="6" height="20" rx="2" class="eq-main"/>
+    <rect x="74" y="40" width="6" height="20" rx="2" class="eq-main"/>`,
+  dumbbell:()=>`
+    <rect x="38" y="46" width="24" height="8" rx="4" class="eq-main"/>
+    <circle cx="28" cy="50" r="17" class="eq-accent"/>
+    <circle cx="72" cy="50" r="17" class="eq-accent"/>
+    <circle cx="28" cy="50" r="8" class="eq-main"/>
+    <circle cx="72" cy="50" r="8" class="eq-main"/>`,
+  kettlebell:()=>`
+    <path d="M38 32 a12 12 0 0 1 24 0 v6 h-24 z" class="eq-accent"/>
+    <circle cx="50" cy="64" r="26" class="eq-main"/>
+    <circle cx="50" cy="64" r="8" class="eq-accent"/>`,
+  cable:()=>`
+    <rect x="46" y="10" width="8" height="56" rx="3" class="eq-accent"/>
+    <circle cx="50" cy="16" r="9" class="eq-main"/>
+    <line x1="50" y1="24" x2="50" y2="72" stroke-width="3" class="eq-line"/>
+    <rect x="34" y="72" width="32" height="9" rx="4.5" class="eq-main"/>`,
+  machine:()=>`
+    <rect x="18" y="60" width="64" height="10" rx="5" class="eq-accent"/>
+    <rect x="26" y="34" width="20" height="30" rx="6" class="eq-main"/>
+    <circle cx="70" cy="40" r="12" class="eq-main"/>
+    <rect x="58" y="52" width="26" height="8" rx="4" class="eq-accent"/>`,
+  mat:()=>`
+    <rect x="12" y="34" width="76" height="32" rx="8" class="eq-main"/>
+    <circle cx="18" cy="50" r="9" class="eq-accent"/>
+    <rect x="24" y="42" width="58" height="16" rx="4" class="eq-badgeAlt"/>`,
+  pullupbar:()=>`
+    <rect x="14" y="24" width="72" height="8" rx="4" class="eq-main"/>
+    <rect x="18" y="30" width="7" height="46" rx="3" class="eq-accent"/>
+    <rect x="75" y="30" width="7" height="46" rx="3" class="eq-accent"/>`,
+  parallelbars:()=>`
+    <rect x="14" y="34" width="30" height="7" rx="3.5" class="eq-main"/>
+    <rect x="56" y="34" width="30" height="7" rx="3.5" class="eq-main"/>
+    <rect x="18" y="40" width="6" height="36" rx="3" class="eq-accent"/>
+    <rect x="36" y="40" width="6" height="36" rx="3" class="eq-accent"/>
+    <rect x="60" y="40" width="6" height="36" rx="3" class="eq-accent"/>
+    <rect x="78" y="40" width="6" height="36" rx="3" class="eq-accent"/>`,
+  box:()=>`
+    <rect x="22" y="42" width="56" height="40" rx="4" class="eq-main"/>
+    <path d="M22 42 L36 28 H92 L78 42 Z" class="eq-accent"/>
+    <path d="M78 42 L92 28 V70 L78 82 Z" class="eq-badgeAlt"/>`,
+  medball:()=>`
+    <circle cx="50" cy="52" r="30" class="eq-main"/>
+    <path d="M50 22v60M20 52h60" stroke-width="3" class="eq-line"/>`,
+  rope:()=>`
+    <path d="M8 66 Q26 30 44 66 T80 66" fill="none" stroke-width="9" stroke-linecap="round" class="eq-line-thick"/>
+    <circle cx="8" cy="66" r="7" class="eq-accent"/><circle cx="80" cy="66" r="7" class="eq-accent"/>`,
+  runshoe:()=>`
+    <path d="M14 68c0-8 6-14 16-16l10-14c4-4 10-6 16-4l20 6c8 2 14 8 16 16l2 12c0 6-4 10-10 10H24c-6 0-10-4-10-10z" class="eq-main"/>
+    <path d="M40 38l10 14 22 6" fill="none" stroke-width="3" class="eq-line"/>`,
+  bike:()=>`
+    <circle cx="26" cy="70" r="16" class="eq-ring2"/>
+    <circle cx="74" cy="70" r="16" class="eq-ring2"/>
+    <path d="M26 70 L46 34 H62 M46 34 L60 70 H26 M60 70 L74 70 M60 70 L50 46" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="eq-line-thick"/>
+    <circle cx="46" cy="34" r="6" class="eq-accent"/>`,
+  jumprope:()=>`
+    <path d="M20 30 Q50 8 80 30" fill="none" stroke-width="7" stroke-linecap="round" class="eq-line-thick"/>
+    <path d="M20 30 Q10 55 20 78" fill="none" stroke-width="7" stroke-linecap="round" class="eq-line-thick"/>
+    <path d="M80 30 Q90 55 80 78" fill="none" stroke-width="7" stroke-linecap="round" class="eq-line-thick"/>
+    <rect x="12" y="76" width="10" height="18" rx="5" class="eq-main"/>
+    <rect x="78" y="76" width="10" height="18" rx="5" class="eq-main"/>`,
+  stairs:()=>`
+    <path d="M10 84h20V64h20V44h20V24h20v60H10z" class="eq-main"/>`,
+  rowmachine:()=>`
+    <rect x="12" y="70" width="72" height="7" rx="3.5" class="eq-accent"/>
+    <circle cx="30" cy="56" r="10" class="eq-main"/>
+    <path d="M30 66v4M64 20l-30 36" stroke-width="4" stroke-linecap="round" class="eq-line"/>
+    <rect x="60" y="14" width="10" height="10" rx="3" class="eq-main"/>`,
+  wave:()=>`
+    <path d="M10 40 q10 -12 20 0 t20 0 t20 0 t20 0" fill="none" stroke-width="6" stroke-linecap="round" class="eq-line-thick"/>
+    <path d="M10 58 q10 -12 20 0 t20 0 t20 0 t20 0" fill="none" stroke-width="6" stroke-linecap="round" class="eq-line-thick"/>
+    <path d="M10 76 q10 -12 20 0 t20 0 t20 0 t20 0" fill="none" stroke-width="6" stroke-linecap="round" class="eq-line-thick"/>`,
+};
+
+function equipIcon(key){
+  const fn = EQUIP_ICONS[key] || EQUIP_ICONS.dumbbell;
+  return bodyBadgeWrap(`<g>${fn()}</g>`);
+}
+
+/* equipamento de cada exercício (chave em EQUIP_ICONS) */
+const EXERCISE_EQUIP = {
+  'mu-supino-reto':'barbell','mu-supino-inclinado':'dumbbell','mu-crucifixo':'dumbbell','mu-crossover':'cable',
+  'mu-puxada-frente':'cable','mu-remada-curvada':'barbell','mu-remada-unilateral':'dumbbell',
+  'mu-desenvolvimento':'dumbbell','mu-elevacao-lateral':'dumbbell',
+  'mu-rosca-direta':'barbell','mu-rosca-alternada':'dumbbell',
+  'mu-triceps-testa':'barbell','mu-triceps-corda':'cable',
+  'mu-agachamento-livre':'barbell','mu-leg-press':'machine','mu-cadeira-extensora':'machine',
+  'mu-mesa-flexora':'machine','mu-stiff':'barbell','mu-cadeira-abdutora':'machine',
+  'mu-panturrilha-pe':'machine','mu-abdominal-supra':'mat','mu-abdominal-infra':'mat',
+  'car-corrida':'runshoe','car-bike':'bike','car-corda':'jumprope','car-escada':'stairs',
+  'car-remo':'rowmachine','car-hiit-caminhada':'runshoe','car-jumping-jack':'mat','car-natacao':'wave',
+  'cal-flexao':'mat','cal-barra':'pullupbar','cal-dip':'parallelbars','cal-agachamento':'mat',
+  'cal-prancha':'mat','cal-afundo':'mat','cal-mountain':'mat','cal-elevacao-pernas':'pullupbar',
+  'cal-piket':'mat','cal-superman':'mat',
+  'cf-burpee':'mat','cf-kettlebell':'kettlebell','cf-boxjump':'box','cf-wallball':'medball',
+  'cf-thruster':'barbell','cf-remada-invertida':'pullupbar','cf-rope-slam':'rope','cf-amrap-combo':'mat',
+  'al-quadriceps':'mat','al-posterior':'mat','al-ombro':'mat','al-gato-camelo':'mat',
+  'al-flexor-quadril':'mat','al-panturrilha':'mat','al-borboleta':'mat','al-pescoco':'mat',
+  'al-triceps':'mat','al-rotacao-tronco':'mat',
+};
+function iconFor(item){
+  return equipIcon(EXERCISE_EQUIP[item.id] || 'dumbbell');
+}
+
+
+/* ---------------- estado ---------------- */
+const state = {
+  section:'musculacao',
+  search:'',
+  muscleFilter:null,
+};
+
+const SECTIONS = [
+  { id:'musculacao', label:'Musculação', icon:'dumbbell' },
+  { id:'cardio', label:'Cardio', icon:'heart' },
+  { id:'calistenia', label:'Calistenia', icon:'body' },
+  { id:'crossfit', label:'Crossfit', icon:'bolt' },
+  { id:'alongamento', label:'Alongar', icon:'stretch' },
+];
+const HERO_COPY = {
+  musculacao:{ eyebrow:'Força · Hipertrofia', title:'Musculação', text:'Exercícios organizados por grupo muscular, com passo a passo detalhado, dicas e erros comuns.' },
+  cardio:{ eyebrow:'Resistência · Queima calórica', title:'Cardio', text:'Do trote leve ao intervalado intenso — proteja o coração e melhore seu condicionamento.' },
+  calistenia:{ eyebrow:'Peso corporal', title:'Calistenia', text:'Força construída com o próprio corpo — do zero à barra fixa e ao pistol squat.' },
+  crossfit:{ eyebrow:'Alta intensidade', title:'Crossfit / HIIT', text:'Movimentos funcionais de potência e condicionamento, para treinos curtos e intensos.' },
+  alongamento:{ eyebrow:'Mobilidade · Recuperação', title:'Alongamento', text:'Mantenha a mobilidade em dia e acelere sua recuperação entre treinos.' },
+};
+
+function curatedFor(section){
+  return { musculacao:MUSCULACAO, cardio:CARDIO, calistenia:CALISTENIA, crossfit:CROSSFIT, alongamento:ALONGAMENTO }[section] || [];
+}
+
+/* ---------------- render ---------------- */
+const app = document.getElementById('app');
+
+function svgTopNav(){
+  return SECTIONS.map(s=>`
+    <div class="top-item ${state.section===s.id?'active':''}" data-nav="${s.id}">
+      ${icon(s.icon)}<span>${s.label}</span>
+    </div>`).join('');
+}
+
+function renderShell(){
+  app.innerHTML = `
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">F</div>
+        <span class="brand-word">FORJA</span>
+        <span class="pulse-dot"></span>
+      </div>
+      <nav class="top-nav">${svgTopNav()}</nav>
+    </header>
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h1 id="sectionTitle"></h1>
+          <div class="sub" id="sectionSub"></div>
+        </div>
+        <div class="search-wrap">
+          ${icon('search')}
+          <input type="text" id="searchInput" placeholder="Buscar exercício..." value="${state.search}">
+        </div>
+      </div>
+      <div id="content"></div>
+    </main>
+  `;
+  document.querySelectorAll('[data-nav]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      state.section = el.dataset.nav;
+      state.search=''; state.muscleFilter=null;
+      const si = document.getElementById('searchInput');
+      if(si) si.value='';
+      render();
+    });
+  });
+  document.getElementById('searchInput').addEventListener('input', (e)=>{
+    state.search = e.target.value;
+    renderContent();
+  });
+}
+
+function matchesSearch(nome){
+  if(!state.search) return true;
+  return nome.toLowerCase().includes(state.search.toLowerCase());
+}
+
+function cardHTML(item){
+  const media = iconFor(item);
+  const nivel = item.nivel ? DIFICULDADE[item.nivel] : (item.categoria || '');
+  return `
+    <div class="card" data-id="${item.id}">
+      <div class="card-media">${media}${nivel?`<div class="lvl">${nivel}</div>`:''}</div>
+      <div class="card-body">
+        <div class="tag">${item.equipamento || ''}</div>
+        <h3>${item.nome}</h3>
+        <div class="meta">
+          ${item.duracao?`<span>${icon('clock')}${item.duracao}</span>`:''}
+          <span>${icon('target')}${(item.musculos||'').split(',')[0]}</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function heroHTML(count){
+  const h = HERO_COPY[state.section];
+  return `
+    <div class="hero">
+      <span class="eyebrow">${h.eyebrow}</span>
+      <h2 class="h-display">${h.title}</h2>
+      <p>${h.text}</p>
+      <div class="hero-stats">
+        <div class="stat"><b>${count}</b><span>Exercícios</span></div>
+        <div class="stat"><b>${SECTIONS.length}</b><span>Modalidades</span></div>
+      </div>
+    </div>`;
+}
+
+function renderMusculacaoContent(container){
+  const chips = `<div class="chiprow">
+      <div class="chip ${state.muscleFilter===null?'active':''}" data-cat="all">Todos</div>
+      ${MU_GRUPO_ORDEM.map(g=>`<div class="chip ${state.muscleFilter===g?'active':''}" data-cat="${g}">${g}</div>`).join('')}
+    </div>`;
+
+  const base = state.muscleFilter===null ? MUSCULACAO : MUSCULACAO.filter(m=>m.categoria===state.muscleFilter);
+  let itemsHtml = '';
+  let totalCount = 0;
+  if(state.muscleFilter===null){
+    MU_GRUPO_ORDEM.forEach(g=>{
+      const filtered = MUSCULACAO.filter(m=>m.categoria===g).filter(it=>matchesSearch(it.nome));
+      totalCount += filtered.length;
+      if(!filtered.length) return;
+      itemsHtml += `<div class="section-pad" style="padding-top:6px;padding-bottom:0"><span class="eyebrow">${g}</span></div>
+        <div class="grid">${filtered.map(cardHTML).join('')}</div>`;
+    });
+  } else {
+    const filtered = base.filter(it=>matchesSearch(it.nome));
+    totalCount = filtered.length;
+    if(filtered.length) itemsHtml = `<div class="grid">${filtered.map(cardHTML).join('')}</div>`;
+  }
+
+  container.innerHTML = heroHTML(totalCount) + chips +
+    (itemsHtml || `<div class="empty-state">Nenhum exercício encontrado para essa busca.</div>`);
+
+  container.querySelectorAll('[data-cat]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      state.muscleFilter = el.dataset.cat==='all' ? null : el.dataset.cat;
+      renderContent();
+    });
+  });
+}
+
+function renderCuratedContent(container){
+  const list = curatedFor(state.section).filter(it=>matchesSearch(it.nome));
+  container.innerHTML = heroHTML(curatedFor(state.section).length) +
+    (list.length
+      ? `<div class="grid">${list.map(cardHTML).join('')}</div>`
+      : `<div class="empty-state">Nenhum exercício encontrado para essa busca.</div>`);
+}
+
+function renderContent(){
+  const container = document.getElementById('content');
+  const h = HERO_COPY[state.section];
+  document.getElementById('sectionTitle').textContent = h.title;
+  document.getElementById('sectionSub').textContent = h.eyebrow;
+  if(state.section==='musculacao') renderMusculacaoContent(container);
+  else renderCuratedContent(container);
+  bindCardClicks();
+}
+
+function bindCardClicks(){
+  document.querySelectorAll('.card').forEach(card=>{
+    card.addEventListener('click', ()=> openDetail(card.dataset.id));
+  });
+}
+
+function findItemById(id){
+  return [...MUSCULACAO,...CARDIO,...CALISTENIA,...CROSSFIT,...ALONGAMENTO].find(i=>i.id===id);
+}
+
+function openDetail(id){
+  const item = findItemById(id);
+  if(!item) return;
+  const overlay = document.getElementById('overlay');
+  const drawer = document.getElementById('drawer');
+
+  const media = iconFor(item);
+
+  const badges = [];
+  if(item.equipamento) badges.push(`${icon('gear')} ${item.equipamento}`);
+  if(item.duracao) badges.push(`${icon('clock')} ${item.duracao}`);
+  if(item.musculos) badges.push(`${icon('target')} ${item.musculos}`);
+
+  let stepsHtml, tipsHtml='', erroHtml='';
+  stepsHtml = item.passos.map((s,i)=>`<li><span class="num">${String(i+1).padStart(2,'0')}</span><span>${s}</span></li>`).join('');
+  tipsHtml = `<h4>Dicas</h4><ul class="pillist dica">${item.dicas.map(d=>`<li>${d}</li>`).join('')}</ul>`;
+  erroHtml = `<h4>Erros comuns</h4><ul class="pillist erro">${item.erros.map(d=>`<li>${d}</li>`).join('')}</ul>`;
+
+  drawer.innerHTML = `
+    <div class="drawer-media">${media}
+      <div class="drawer-close" id="closeDrawer">${icon('close')}</div>
+    </div>
+    <div class="drawer-body">
+      <div class="tag">${item.categoria || HERO_COPY[state.section].title}</div>
+      <h2>${item.nome}</h2>
+      <div class="badgerow">${badges.map(b=>`<div class="badge">${b}</div>`).join('')}</div>
+      ${item.resumo?`<p style="color:#c9c8ce;font-size:14.5px;line-height:1.6;margin:0 0 6px">${item.resumo}</p>`:''}
+      <h4>Como executar</h4>
+      <ol class="steps">${stepsHtml}</ol>
+      ${tipsHtml}
+      ${erroHtml}
+    </div>
+  `;
+  overlay.classList.add('open');
+  document.getElementById('closeDrawer').addEventListener('click', closeDetail);
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay) closeDetail(); });
+}
+function closeDetail(){ document.getElementById('overlay').classList.remove('open'); }
+
+function render(){
+  if(!app.dataset.shell){ renderShell(); app.dataset.shell='1'; }
+  else{
+    document.querySelectorAll('[data-nav]').forEach(el=>{
+      el.classList.toggle('active', el.dataset.nav===state.section);
+    });
+  }
+  renderContent();
+}
+
+render();
+
+</script>
 </body>
 </html>
